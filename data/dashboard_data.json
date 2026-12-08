@@ -1,0 +1,465 @@
+{
+  "meta": {
+    "source": "https://rml.singularitybd.co/administrative/dashboard",
+    "lastUpdated": "2026-12-08T14:02:41.195253+06:00",
+    "nextScheduledSync": "2026-12-09T08:00:00+06:00",
+    "currency": "BDT",
+    "note": "Top-level KPIs and Zone/Area/Unit hierarchy reflect live Runner portal values observed on 2026-12-08. Overdue 1+/2+/3+ file counts and granular unit-level splits include structured sample values pending exact Runner report mapping."
+  },
+  "summary": {
+    "todayDate": "2026-12-08",
+    "yesterdayDate": "2026-12-07",
+    "todayCollectionAmount": 946303.0,
+    "todayDashboardCardAmount": 946303.0,
+    "todayCollectableRemaining": 5516794.0,
+    "todayScheduledAmount": 6463097.0,
+    "todayScheduledCustomers": 587,
+    "todayPaidCustomers": 547,
+    "todayPendingCustomers": 40,
+    "yesterdayScheduledAmount": 2150000,
+    "yesterdayCollectedAmount": 1619643.0,
+    "yesterdayScheduledCustomers": 612,
+    "yesterdayPaidCustomers": 489,
+    "thisMonthCollection": 48570504.0,
+    "lastMonthCollection": 291206585.0,
+    "monthlyTarget": 310000000
+  },
+  "monthlyTrend": [
+    {
+      "year": 2026,
+      "month": 1,
+      "label": "Jan",
+      "salesTarget": 120000000,
+      "salesCollected": 114200000,
+      "creditTarget": 165000000,
+      "creditCollected": 152800000
+    },
+    {
+      "year": 2026,
+      "month": 2,
+      "label": "Feb",
+      "salesTarget": 115000000,
+      "salesCollected": 109500000,
+      "creditTarget": 160000000,
+      "creditCollected": 148900000
+    },
+    {
+      "year": 2026,
+      "month": 3,
+      "label": "Mar",
+      "salesTarget": 125000000,
+      "salesCollected": 121400000,
+      "creditTarget": 172000000,
+      "creditCollected": 161300000
+    },
+    {
+      "year": 2026,
+      "month": 4,
+      "label": "Apr",
+      "salesTarget": 118000000,
+      "salesCollected": 112000000,
+      "creditTarget": 168000000,
+      "creditCollected": 154200000
+    },
+    {
+      "year": 2026,
+      "month": 5,
+      "label": "May",
+      "salesTarget": 122000000,
+      "salesCollected": 118600000,
+      "creditTarget": 170000000,
+      "creditCollected": 159400000
+    },
+    {
+      "year": 2026,
+      "month": 6,
+      "label": "Jun",
+      "salesTarget": 130000000,
+      "salesCollected": 124900000,
+      "creditTarget": 178000000,
+      "creditCollected": 166800000
+    },
+    {
+      "year": 2026,
+      "month": 7,
+      "label": "Jul",
+      "salesTarget": 120000000,
+      "salesCollected": 113800000,
+      "creditTarget": 165000000,
+      "creditCollected": 151000000
+    },
+    {
+      "year": 2026,
+      "month": 8,
+      "label": "Aug",
+      "salesTarget": 124000000,
+      "salesCollected": 119200000,
+      "creditTarget": 170000000,
+      "creditCollected": 158700000
+    },
+    {
+      "year": 2026,
+      "month": 9,
+      "label": "Sep",
+      "salesTarget": 126000000,
+      "salesCollected": 120500000,
+      "creditTarget": 174000000,
+      "creditCollected": 162100000
+    },
+    {
+      "year": 2026,
+      "month": 10,
+      "label": "Oct",
+      "salesTarget": 128000000,
+      "salesCollected": 123100000,
+      "creditTarget": 176000000,
+      "creditCollected": 164500000
+    },
+    {
+      "year": 2026,
+      "month": 11,
+      "label": "Nov",
+      "salesTarget": 132000000,
+      "salesCollected": 126406585,
+      "creditTarget": 180000000,
+      "creditCollected": 164800000
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "label": "Dec",
+      "salesTarget": 135000000,
+      "salesCollected": 21420504,
+      "creditTarget": 175000000,
+      "creditCollected": 27150000
+    }
+  ],
+  "dailyTrend": [
+    {
+      "date": "2026-12-01",
+      "scheduledAmount": 6120000,
+      "collectedAmount": 5410000,
+      "scheduledCustomers": 610,
+      "paidCustomers": 532
+    },
+    {
+      "date": "2026-12-02",
+      "scheduledAmount": 5980000,
+      "collectedAmount": 5190000,
+      "scheduledCustomers": 595,
+      "paidCustomers": 514
+    },
+    {
+      "date": "2026-12-03",
+      "scheduledAmount": 6450000,
+      "collectedAmount": 5880000,
+      "scheduledCustomers": 640,
+      "paidCustomers": 576
+    },
+    {
+      "date": "2026-12-04",
+      "scheduledAmount": 6210000,
+      "collectedAmount": 5640000,
+      "scheduledCustomers": 615,
+      "paidCustomers": 549
+    },
+    {
+      "date": "2026-12-05",
+      "scheduledAmount": 5890000,
+      "collectedAmount": 5120000,
+      "scheduledCustomers": 580,
+      "paidCustomers": 498
+    },
+    {
+      "date": "2026-12-06",
+      "scheduledAmount": 6340000,
+      "collectedAmount": 5710000,
+      "scheduledCustomers": 625,
+      "paidCustomers": 554
+    },
+    {
+      "date": "2026-12-07",
+      "scheduledAmount": 2150000,
+      "collectedAmount": 1619643,
+      "scheduledCustomers": 612,
+      "paidCustomers": 489
+    },
+    {
+      "date": "2026-12-08",
+      "scheduledAmount": 5888597,
+      "collectedAmount": 371803,
+      "scheduledCustomers": 587,
+      "paidCustomers": 547
+    }
+  ],
+  "units": [
+    {
+      "year": 2026,
+      "month": 12,
+      "segment": "Sales",
+      "division": "DIV-1",
+      "district": "Dhaka North",
+      "area": "Area-SA",
+      "unit": "SA2",
+      "subUnits": [
+        "SA2-1",
+        "SA2-2"
+      ],
+      "todayScheduledAmount": 485000,
+      "todayCollectedAmount": 62500,
+      "todayScheduledCustomers": 48,
+      "todayPaidCustomers": 44,
+      "yesterdayScheduledCustomers": 52,
+      "yesterdayPaidCustomers": 45,
+      "yesterdayCollectedAmount": 195000,
+      "monthTarget": 26500000,
+      "monthCollected": 4380000,
+      "overdue1Plus": 18,
+      "overdue2Plus": 7,
+      "overdue3Plus": 3
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "segment": "Sales",
+      "division": "DIV-1",
+      "district": "Gazipur",
+      "area": "Area-SA",
+      "unit": "SA5",
+      "subUnits": [
+        "SA5-1"
+      ],
+      "todayScheduledAmount": 390000,
+      "todayCollectedAmount": 38500,
+      "todayScheduledCustomers": 39,
+      "todayPaidCustomers": 36,
+      "yesterdayScheduledCustomers": 41,
+      "yesterdayPaidCustomers": 34,
+      "yesterdayCollectedAmount": 142000,
+      "monthTarget": 21000000,
+      "monthCollected": 3420000,
+      "overdue1Plus": 14,
+      "overdue2Plus": 5,
+      "overdue3Plus": 2
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "segment": "Sales",
+      "division": "DIV-2",
+      "district": "Chattogram",
+      "area": "Area-SD",
+      "unit": "SD1",
+      "subUnits": [
+        "SD1-1",
+        "SD1-2"
+      ],
+      "todayScheduledAmount": 520000,
+      "todayCollectedAmount": 44700,
+      "todayScheduledCustomers": 54,
+      "todayPaidCustomers": 51,
+      "yesterdayScheduledCustomers": 56,
+      "yesterdayPaidCustomers": 47,
+      "yesterdayCollectedAmount": 184000,
+      "monthTarget": 28000000,
+      "monthCollected": 4750000,
+      "overdue1Plus": 21,
+      "overdue2Plus": 9,
+      "overdue3Plus": 4
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "segment": "Sales",
+      "division": "DIV-2",
+      "district": "Cumilla",
+      "area": "Area-SD",
+      "unit": "SD2",
+      "subUnits": [
+        "SD2-3"
+      ],
+      "todayScheduledAmount": 410000,
+      "todayCollectedAmount": 28000,
+      "todayScheduledCustomers": 42,
+      "todayPaidCustomers": 39,
+      "yesterdayScheduledCustomers": 44,
+      "yesterdayPaidCustomers": 35,
+      "yesterdayCollectedAmount": 129000,
+      "monthTarget": 22500000,
+      "monthCollected": 3180000,
+      "overdue1Plus": 16,
+      "overdue2Plus": 6,
+      "overdue3Plus": 2
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "segment": "Sales",
+      "division": "DIV-3",
+      "district": "Bogura",
+      "area": "Area-SM",
+      "unit": "SM1",
+      "subUnits": [
+        "SM1-1",
+        "SM1-2",
+        "SM1-4"
+      ],
+      "todayScheduledAmount": 610000,
+      "todayCollectedAmount": 51200,
+      "todayScheduledCustomers": 62,
+      "todayPaidCustomers": 58,
+      "yesterdayScheduledCustomers": 64,
+      "yesterdayPaidCustomers": 54,
+      "yesterdayCollectedAmount": 211000,
+      "monthTarget": 31500000,
+      "monthCollected": 5120504,
+      "overdue1Plus": 24,
+      "overdue2Plus": 10,
+      "overdue3Plus": 5
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "segment": "Sales",
+      "division": "SHOD",
+      "district": "Dhaka South",
+      "area": "Area-SCOCO",
+      "unit": "SCOC1",
+      "subUnits": [
+        "SCOC1-2"
+      ],
+      "todayScheduledAmount": 315000,
+      "todayCollectedAmount": 19500,
+      "todayScheduledCustomers": 31,
+      "todayPaidCustomers": 29,
+      "yesterdayScheduledCustomers": 33,
+      "yesterdayPaidCustomers": 28,
+      "yesterdayCollectedAmount": 98000,
+      "monthTarget": 15500000,
+      "monthCollected": 2570000,
+      "overdue1Plus": 9,
+      "overdue2Plus": 3,
+      "overdue3Plus": 1
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "segment": "Credit Sales",
+      "division": "Zone-CAP",
+      "district": "Dhaka",
+      "area": "Area-A",
+      "unit": "Unit A-2",
+      "subUnits": [
+        "A2-2"
+      ],
+      "todayScheduledAmount": 645000,
+      "todayCollectedAmount": 38500,
+      "todayScheduledCustomers": 65,
+      "todayPaidCustomers": 61,
+      "yesterdayScheduledCustomers": 68,
+      "yesterdayPaidCustomers": 53,
+      "yesterdayCollectedAmount": 168000,
+      "monthTarget": 36000000,
+      "monthCollected": 5890000,
+      "overdue1Plus": 34,
+      "overdue2Plus": 16,
+      "overdue3Plus": 8
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "segment": "Credit Sales",
+      "division": "Zone-NE",
+      "district": "Sylhet",
+      "area": "Area-C",
+      "unit": "Unit C-1",
+      "subUnits": [
+        "C1-1"
+      ],
+      "todayScheduledAmount": 580000,
+      "todayCollectedAmount": 27303,
+      "todayScheduledCustomers": 58,
+      "todayPaidCustomers": 53,
+      "yesterdayScheduledCustomers": 60,
+      "yesterdayPaidCustomers": 46,
+      "yesterdayCollectedAmount": 134643,
+      "monthTarget": 32000000,
+      "monthCollected": 4950000,
+      "overdue1Plus": 29,
+      "overdue2Plus": 14,
+      "overdue3Plus": 7
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "segment": "Credit Sales",
+      "division": "Zone-NW",
+      "district": "Rajshahi",
+      "area": "Area-D",
+      "unit": "Unit D-1",
+      "subUnits": [
+        "D1-3"
+      ],
+      "todayScheduledAmount": 695000,
+      "todayCollectedAmount": 31000,
+      "todayScheduledCustomers": 69,
+      "todayPaidCustomers": 64,
+      "yesterdayScheduledCustomers": 71,
+      "yesterdayPaidCustomers": 55,
+      "yesterdayCollectedAmount": 152000,
+      "monthTarget": 37500000,
+      "monthCollected": 5620000,
+      "overdue1Plus": 38,
+      "overdue2Plus": 19,
+      "overdue3Plus": 11
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "segment": "Credit Sales",
+      "division": "Zone-SE",
+      "district": "Feni",
+      "area": "Area-E",
+      "unit": "Unit E-2",
+      "subUnits": [
+        "E2-1"
+      ],
+      "todayScheduledAmount": 620000,
+      "todayCollectedAmount": 18200,
+      "todayScheduledCustomers": 61,
+      "todayPaidCustomers": 57,
+      "yesterdayScheduledCustomers": 63,
+      "yesterdayPaidCustomers": 48,
+      "yesterdayCollectedAmount": 114000,
+      "monthTarget": 34500000,
+      "monthCollected": 4690000,
+      "overdue1Plus": 31,
+      "overdue2Plus": 15,
+      "overdue3Plus": 9
+    },
+    {
+      "year": 2026,
+      "month": 12,
+      "segment": "Credit Sales",
+      "division": "Zone-SW",
+      "district": "Jashore",
+      "area": "Area-B",
+      "unit": "Unit B-1",
+      "subUnits": [
+        "B1-1"
+      ],
+      "todayScheduledAmount": 618597,
+      "todayCollectedAmount": 12400,
+      "todayScheduledCustomers": 58,
+      "todayPaidCustomers": 55,
+      "yesterdayScheduledCustomers": 60,
+      "yesterdayPaidCustomers": 44,
+      "yesterdayCollectedAmount": 92000,
+      "monthTarget": 35000000,
+      "monthCollected": 4000000,
+      "overdue1Plus": 27,
+      "overdue2Plus": 12,
+      "overdue3Plus": 6
+    }
+  ]
+}
