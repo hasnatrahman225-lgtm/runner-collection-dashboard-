@@ -28,6 +28,12 @@ const pct = (part, total) => {
   return Math.round((part / total) * 1000) / 10;
 };
 
+const achvBadge = (val) => {
+  if (val >= 80) return 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300';
+  if (val >= 50) return 'bg-amber-100 text-amber-800 ring-1 ring-amber-300';
+  return 'bg-rose-100 text-rose-800 ring-1 ring-rose-300';
+};
+
 async function loadData() {
   try {
     const res = await fetch('data/dashboard_data.json?t=' + Date.now());
@@ -169,10 +175,10 @@ function renderKPIs(units) {
   // Monthly or Full Year calculation
   let monthCollected = sum('monthCollected');
   let monthTarget = sum('monthTarget');
-  let periodLabel = 'This Month Collection';
+  let periodLabel = 'This Month Achievement';
 
   if (state.month === 'All') {
-    periodLabel = `Full Year (${state.year}) Collection`;
+    periodLabel = `Full Year (${state.year}) Achievement`;
     monthCollected = state.data.monthlyTrend.reduce((acc, m) => {
       if (state.segment === 'Sales') return acc + m.salesCollected;
       if (state.segment === 'Credit Sales') return acc + m.creditCollected;
@@ -186,7 +192,7 @@ function renderKPIs(units) {
   } else if (state.month !== '12') {
     const mObj = state.data.monthlyTrend.find((m) => String(m.month) === state.month);
     if (mObj) {
-      periodLabel = `${mObj.label} ${state.year} Collection`;
+      periodLabel = `${mObj.label} ${state.year} Achievement`;
       if (state.segment === 'Sales') {
         monthCollected = mObj.salesCollected;
         monthTarget = mObj.salesTarget;
@@ -204,9 +210,11 @@ function renderKPIs(units) {
   }
 
   const mPct = pct(monthCollected, monthTarget);
+  const gap = Math.max(0, monthTarget - monthCollected);
   document.getElementById('periodLabel').textContent = periodLabel;
   document.getElementById('kpiMonthCollected').textContent = fmtBDT(monthCollected);
   document.getElementById('kpiMonthTarget').textContent = fmtBDT(monthTarget);
+  document.getElementById('kpiMonthRemaining').textContent = fmtBDT(gap);
   document.getElementById('monthPctBadge').textContent = `${mPct}%`;
   document.getElementById('monthProgressBar').style.width = `${Math.min(mPct, 100)}%`;
   document.getElementById('kpiLastMonth').textContent = fmtBDT(state.data.summary.lastMonthCollection);
@@ -235,15 +243,15 @@ function renderCharts() {
       labels: dLabels,
       datasets: [
         {
-          label: 'Collected (Million BDT)',
+          label: 'Collected (M BDT)',
           data: dCollected,
-          backgroundColor: '#4f46e5',
+          backgroundColor: '#10b981',
           borderRadius: 6,
         },
         {
-          label: 'Scheduled Due (Million BDT)',
+          label: 'Scheduled Target (M BDT)',
           data: dScheduled,
-          backgroundColor: '#cbd5e1',
+          backgroundColor: '#6366f1',
           borderRadius: 6,
         },
       ],
@@ -251,7 +259,7 @@ function renderCharts() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: '600' } } } },
       scales: {
         y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
         x: { grid: { display: false }, ticks: { font: { size: 11 } } },
@@ -262,22 +270,42 @@ function renderCharts() {
   const mLabels = state.data.monthlyTrend.map((m) => m.label);
   const mSales = state.data.monthlyTrend.map((m) => Math.round(m.salesCollected / 1000000));
   const mCredit = state.data.monthlyTrend.map((m) => Math.round(m.creditCollected / 1000000));
+  const mTarget = state.data.monthlyTrend.map((m) => {
+    if (state.segment === 'Sales') return Math.round(m.salesTarget / 1000000);
+    if (state.segment === 'Credit Sales') return Math.round(m.creditTarget / 1000000);
+    return Math.round((m.salesTarget + m.creditTarget) / 1000000);
+  });
 
-  const datasets = [];
+  const datasets = [
+    {
+      type: 'line',
+      label: 'Monthly Target (M BDT)',
+      data: mTarget,
+      borderColor: '#f59e0b',
+      backgroundColor: '#f59e0b',
+      borderWidth: 2.5,
+      borderDash: [5, 4],
+      pointRadius: 3,
+      tension: 0.25,
+      order: 0,
+    },
+  ];
   if (state.segment === 'All' || state.segment === 'Sales') {
     datasets.push({
       label: 'Sales (S) - M BDT',
       data: mSales,
       backgroundColor: '#0ea5e9',
       borderRadius: 5,
+      order: 1,
     });
   }
   if (state.segment === 'All' || state.segment === 'Credit Sales') {
     datasets.push({
       label: 'Credit Sales - M BDT',
       data: mCredit,
-      backgroundColor: '#6366f1',
+      backgroundColor: '#8b5cf6',
       borderRadius: 5,
+      order: 2,
     });
   }
 
@@ -287,7 +315,7 @@ function renderCharts() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: '600' } } } },
       scales: {
         y: { beginAtZero: true, stacked: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
         x: { stacked: true, grid: { display: false }, ticks: { font: { size: 11 } } },
@@ -308,18 +336,19 @@ function renderInsights(units) {
     ? sortedTop
         .map((u) => {
           const rate = pct(u.todayPaidCustomers, u.todayScheduledCustomers);
+          const mRate = pct(u.monthCollected, u.monthTarget);
           return `
             <div class="flex items-center justify-between py-2.5">
               <div>
                 <div class="flex items-center gap-2">
-                  <span class="font-semibold text-slate-900 text-xs">${u.unit}</span>
-                  <span class="rounded px-1.5 py-0.5 text-[10px] font-semibold ${u.segment === 'Sales' ? 'bg-sky-50 text-sky-700' : 'bg-indigo-50 text-indigo-700'}">${u.segment === 'Sales' ? 'S' : 'CR'}</span>
+                  <span class="font-bold text-slate-900 text-xs">${u.unit}</span>
+                  <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${u.segment === 'Sales' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}">${u.segment === 'Sales' ? 'S' : 'CR'}</span>
                 </div>
                 <div class="text-[11px] text-slate-500">${u.division} &bull; ${u.area}</div>
               </div>
               <div class="text-right">
-                <div class="text-xs font-bold text-emerald-600 tabular-nums">${rate}% Paid</div>
-                <div class="text-[11px] text-slate-500 tabular-nums">${u.todayPaidCustomers}/${u.todayScheduledCustomers} cust</div>
+                <div class="text-xs font-extrabold text-emerald-600 tabular-nums">${rate}% Paid <span class="text-slate-400 font-normal">(${u.todayPaidCustomers}/${u.todayScheduledCustomers})</span></div>
+                <div class="text-[11px] font-semibold text-indigo-600 tabular-nums">Month Achv: ${mRate}%</div>
               </div>
             </div>
           `;
@@ -337,15 +366,15 @@ function renderInsights(units) {
           <div class="flex items-center justify-between py-2.5">
             <div>
               <div class="flex items-center gap-2">
-                <span class="font-semibold text-slate-900 text-xs">${u.unit}</span>
-                <span class="rounded px-1.5 py-0.5 text-[10px] font-semibold ${u.segment === 'Sales' ? 'bg-sky-50 text-sky-700' : 'bg-indigo-50 text-indigo-700'}">${u.segment === 'Sales' ? 'S' : 'CR'}</span>
+                <span class="font-bold text-slate-900 text-xs">${u.unit}</span>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${u.segment === 'Sales' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}">${u.segment === 'Sales' ? 'S' : 'CR'}</span>
               </div>
               <div class="text-[11px] text-slate-500">${u.division} &bull; ${u.district}</div>
             </div>
-            <div class="flex items-center gap-2 text-xs tabular-nums">
-              <span class="rounded bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">1+: ${u.overdue1Plus}</span>
-              <span class="rounded bg-orange-50 px-2 py-0.5 font-semibold text-orange-800">2+: ${u.overdue2Plus}</span>
-              <span class="rounded bg-rose-100 px-2 py-0.5 font-bold text-rose-800">3+: ${u.overdue3Plus}</span>
+            <div class="flex items-center gap-1.5 text-xs tabular-nums">
+              <span class="rounded-md bg-amber-100 px-2 py-0.5 font-bold text-amber-800">1+: ${u.overdue1Plus}</span>
+              <span class="rounded-md bg-orange-100 px-2 py-0.5 font-bold text-orange-800">2+: ${u.overdue2Plus}</span>
+              <span class="rounded-md bg-rose-600 px-2 py-0.5 font-bold text-white">3+: ${u.overdue3Plus}</span>
             </div>
           </div>
         `)
@@ -398,28 +427,32 @@ function renderTable(units) {
   if (state.activeTab === 'daily') {
     head.innerHTML = `
       <tr>
-        <th class="px-4 py-3">Date</th>
-        <th class="px-4 py-3 text-right">Scheduled Due</th>
-        <th class="px-4 py-3 text-right">Collected</th>
-        <th class="px-4 py-3 text-right">Amount Achv %</th>
-        <th class="px-4 py-3 text-right">Sched. Customers</th>
-        <th class="px-4 py-3 text-right">Paid Customers</th>
-        <th class="px-4 py-3 text-right">Customer Rate</th>
+        <th class="px-4 py-3.5">Date</th>
+        <th class="px-4 py-3.5 text-right">Scheduled Target</th>
+        <th class="px-4 py-3.5 text-right">Collected</th>
+        <th class="px-4 py-3.5 text-center">Target Achv %</th>
+        <th class="px-4 py-3.5 text-right">Sched. Customers</th>
+        <th class="px-4 py-3.5 text-right">Paid Customers</th>
+        <th class="px-4 py-3.5 text-center">Customer Rate</th>
       </tr>
     `;
     body.innerHTML = [...state.data.dailyTrend]
       .reverse()
-      .map((d) => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-4 py-3 font-semibold text-slate-900">${d.date}</td>
-          <td class="px-4 py-3 text-right tabular-nums">${fmtBDT(d.scheduledAmount)}</td>
-          <td class="px-4 py-3 text-right font-semibold text-indigo-700 tabular-nums">${fmtBDT(d.collectedAmount)}</td>
-          <td class="px-4 py-3 text-right tabular-nums">${pct(d.collectedAmount, d.scheduledAmount)}%</td>
+      .map((d, idx) => {
+        const amtRate = pct(d.collectedAmount, d.scheduledAmount);
+        const custRate = pct(d.paidCustomers, d.scheduledCustomers);
+        return `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-indigo-50/30'} hover:bg-indigo-50/70 transition">
+          <td class="px-4 py-3 font-bold text-slate-900">${d.date}</td>
+          <td class="px-4 py-3 text-right tabular-nums text-slate-700">${fmtBDT(d.scheduledAmount)}</td>
+          <td class="px-4 py-3 text-right font-bold text-emerald-700 tabular-nums">${fmtBDT(d.collectedAmount)}</td>
+          <td class="px-4 py-3 text-center"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${achvBadge(amtRate)}">${amtRate}%</span></td>
           <td class="px-4 py-3 text-right tabular-nums">${fmtNum(d.scheduledCustomers)}</td>
           <td class="px-4 py-3 text-right tabular-nums">${fmtNum(d.paidCustomers)}</td>
-          <td class="px-4 py-3 text-right font-semibold text-emerald-700 tabular-nums">${pct(d.paidCustomers, d.scheduledCustomers)}%</td>
+          <td class="px-4 py-3 text-center"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${achvBadge(custRate)}">${custRate}%</span></td>
         </tr>
-      `)
+      `;
+      })
       .join('');
     return;
   }
@@ -439,57 +472,64 @@ function renderTable(units) {
 
   head.innerHTML = `
     <tr>
-      <th class="px-4 py-3">${firstColTitle}</th>
-      <th class="px-4 py-3">Segment</th>
-      <th class="px-4 py-3 text-right">Today Sched.</th>
-      <th class="px-4 py-3 text-right">Today Coll.</th>
-      <th class="px-4 py-3 text-right">Today Cust (P/S)</th>
-      <th class="px-4 py-3 text-right">Yest. Cust (P/S)</th>
-      <th class="px-4 py-3 text-right">Month Coll.</th>
-      <th class="px-4 py-3 text-center">1+</th>
-      <th class="px-4 py-3 text-center">2+</th>
-      <th class="px-4 py-3 text-center">3+</th>
+      <th class="px-4 py-3.5">${firstColTitle}</th>
+      <th class="px-4 py-3.5">Segment</th>
+      <th class="px-4 py-3.5 text-right">Today Target</th>
+      <th class="px-4 py-3.5 text-right">Today Coll.</th>
+      <th class="px-4 py-3.5 text-right">Today Cust (P/S)</th>
+      <th class="px-4 py-3.5 text-right">Month Target</th>
+      <th class="px-4 py-3.5 text-right">Month Coll.</th>
+      <th class="px-4 py-3.5 text-center">Achv %</th>
+      <th class="px-4 py-3.5 text-center">1+</th>
+      <th class="px-4 py-3.5 text-center">2+</th>
+      <th class="px-4 py-3.5 text-center">3+</th>
     </tr>
   `;
 
   body.innerHTML = rows.length
     ? rows
-        .map((r) => `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-semibold text-slate-900">
+        .map((r, idx) => {
+          const mAchv = pct(r.monthCollected, r.monthTarget);
+          return `
+          <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-indigo-50/30'} hover:bg-indigo-50/70 transition">
+            <td class="px-4 py-3 font-bold text-slate-900">
               ${r.label}
-              ${state.activeTab === 'unit' ? `<span class="block text-[11px] font-normal text-slate-400">${r.division} &bull; ${r.district}</span>` : ''}
+              ${state.activeTab === 'unit' ? `<span class="block text-[11px] font-normal text-slate-500">${r.division} &bull; ${r.district}</span>` : ''}
             </td>
             <td class="px-4 py-3">
-              <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${r.segment === 'Sales' ? 'bg-sky-50 text-sky-700' : 'bg-indigo-50 text-indigo-700'}">
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${r.segment === 'Sales' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}">
                 ${r.segment}
               </span>
             </td>
             <td class="px-4 py-3 text-right tabular-nums">${fmtBDT(r.todayScheduledAmount)}</td>
-            <td class="px-4 py-3 text-right font-semibold text-indigo-700 tabular-nums">${fmtBDT(r.todayCollectedAmount)}</td>
-            <td class="px-4 py-3 text-right tabular-nums">${r.todayPaidCustomers} / ${r.todayScheduledCustomers}</td>
-            <td class="px-4 py-3 text-right tabular-nums">${r.yesterdayPaidCustomers} / ${r.yesterdayScheduledCustomers}</td>
-            <td class="px-4 py-3 text-right font-semibold tabular-nums">${fmtBDT(r.monthCollected)}</td>
-            <td class="px-4 py-3 text-center font-semibold text-amber-700 tabular-nums">${r.overdue1Plus}</td>
-            <td class="px-4 py-3 text-center font-semibold text-orange-700 tabular-nums">${r.overdue2Plus}</td>
-            <td class="px-4 py-3 text-center font-bold text-rose-700 tabular-nums">${r.overdue3Plus}</td>
+            <td class="px-4 py-3 text-right font-bold text-indigo-700 tabular-nums">${fmtBDT(r.todayCollectedAmount)}</td>
+            <td class="px-4 py-3 text-right font-semibold tabular-nums">${r.todayPaidCustomers} / ${r.todayScheduledCustomers}</td>
+            <td class="px-4 py-3 text-right tabular-nums text-slate-600">${fmtBDT(r.monthTarget)}</td>
+            <td class="px-4 py-3 text-right font-bold text-emerald-700 tabular-nums">${fmtBDT(r.monthCollected)}</td>
+            <td class="px-4 py-3 text-center">
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${achvBadge(mAchv)}">${mAchv}%</span>
+            </td>
+            <td class="px-4 py-3 text-center"><span class="rounded bg-amber-100 px-2 py-0.5 font-bold text-amber-800 tabular-nums">${r.overdue1Plus}</span></td>
+            <td class="px-4 py-3 text-center"><span class="rounded bg-orange-100 px-2 py-0.5 font-bold text-orange-800 tabular-nums">${r.overdue2Plus}</span></td>
+            <td class="px-4 py-3 text-center"><span class="rounded bg-rose-600 px-2 py-0.5 font-bold text-white tabular-nums">${r.overdue3Plus}</span></td>
           </tr>
-        `)
+        `;
+        })
         .join('')
-    : `<tr><td colspan="10" class="px-4 py-6 text-center text-slate-400">No records match the selected filters.</td></tr>`;
+    : `<tr><td colspan="11" class="px-4 py-6 text-center text-slate-400">No records match the selected filters.</td></tr>`;
 }
 
 function updateActiveButtons() {
   document.querySelectorAll('.segment-btn').forEach((btn) => {
     const active = btn.dataset.segment === state.segment;
-    btn.className = `segment-btn rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-      active ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+    btn.className = `segment-btn rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+      active ? 'bg-white text-indigo-700 shadow-sm' : 'text-indigo-100 hover:bg-white/10'
     }`;
   });
   document.querySelectorAll('.table-tab-btn').forEach((btn) => {
     const active = btn.dataset.tab === state.activeTab;
-    btn.className = `table-tab-btn rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-      active ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+    btn.className = `table-tab-btn rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+      active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-indigo-700'
     }`;
   });
 }
@@ -510,7 +550,7 @@ function exportCSV() {
     'TodayScheduledAmount', 'TodayCollectedAmount',
     'TodayScheduledCustomers', 'TodayPaidCustomers',
     'YesterdayScheduledCustomers', 'YesterdayPaidCustomers',
-    'MonthTarget', 'MonthCollected',
+    'MonthTarget', 'MonthCollected', 'MonthAchvPct',
     'Overdue1Plus', 'Overdue2Plus', 'Overdue3Plus',
   ];
   const lines = [headers.join(',')];
@@ -520,7 +560,7 @@ function exportCSV() {
       u.todayScheduledAmount, u.todayCollectedAmount,
       u.todayScheduledCustomers, u.todayPaidCustomers,
       u.yesterdayScheduledCustomers, u.yesterdayPaidCustomers,
-      u.monthTarget, u.monthCollected,
+      u.monthTarget, u.monthCollected, pct(u.monthCollected, u.monthTarget),
       u.overdue1Plus, u.overdue2Plus, u.overdue3Plus,
     ].join(','));
   });
