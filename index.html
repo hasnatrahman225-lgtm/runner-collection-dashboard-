@@ -79,6 +79,35 @@
   </header>
 
   <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <!-- National Arrear % Banner -->
+    <section class="relative overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-600 via-rose-600 to-pink-600 p-4 text-white shadow-md">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 text-lg font-extrabold ring-1 ring-white/30">
+            %
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-100">National Arrear Percentage (Arrear &divide; Total Receivable)</div>
+            <div class="mt-0.5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+              <span>Total Receivable: <strong id="natTotalReceivable" class="text-base font-extrabold tabular-nums">৳0</strong></span>
+              <span>Total Arrear: <strong id="natTotalArrear" class="text-base font-extrabold tabular-nums">৳0</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 self-start sm:self-center">
+          <div class="rounded-xl bg-white/15 px-4 py-2 text-right ring-1 ring-white/25 backdrop-blur">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-orange-100">Matured Files</div>
+            <div id="natMaturedFiles" class="text-xl font-extrabold text-white tabular-nums">0</div>
+            <div class="text-[11px] text-orange-100">Due: <strong id="natMaturedArrear" class="text-white tabular-nums">৳0</strong></div>
+          </div>
+          <div class="rounded-xl bg-white/20 px-4 py-2 text-right ring-1 ring-white/30 backdrop-blur">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-orange-100">National Arrear %</div>
+            <div id="natArrearPct" class="text-2xl font-extrabold text-white tabular-nums">0%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Filter Bar -->
     <section class="rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm">
       <div class="mb-3 flex items-center gap-2">
@@ -143,7 +172,7 @@
     </section>
 
     <!-- Primary KPI Cards (Colorful Accent Cards) -->
-    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
       <!-- Today's Collection & Schedule -->
       <div class="card-hover relative overflow-hidden rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm">
         <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-indigo-500 to-blue-500"></div>
@@ -231,6 +260,66 @@
           <span id="kpiUnitCount" class="font-extrabold text-rose-700 tabular-nums">0</span>
         </div>
       </div>
+
+      <!-- Advance Collection Card (No Target) -->
+      <div class="card-hover relative overflow-hidden rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm">
+        <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-cyan-500 to-teal-500"></div>
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-700">Advance Collection</span>
+          <span class="rounded-full bg-cyan-100 px-2.5 py-0.5 text-[10px] font-bold text-cyan-800">No Target</span>
+        </div>
+        <div id="kpiAdvanceTotal" class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">৳0</div>
+        <div class="mt-1 text-xs text-slate-500">
+          Today Advance: <span id="kpiTodayAdvance" class="font-bold text-cyan-700 tabular-nums">৳0</span>
+        </div>
+        <div class="mt-3 rounded-xl bg-cyan-50/70 px-3 py-2 text-xs text-cyan-900 flex items-center justify-between">
+          <span>Today Adv. Cust</span>
+          <span id="kpiTodayAdvanceCust" class="font-extrabold tabular-nums">0</span>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs">
+          <span class="text-slate-500">Total Adv. Customers</span>
+          <span id="kpiAdvanceTotalCust" class="font-extrabold text-teal-700 tabular-nums">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recovery Mix: Current vs Arrear vs Advance -->
+    <section class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div class="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50/70 to-white p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Current Collection vs Target</span>
+          <span id="currentPctBadge" class="rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">0%</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpiCurrentColl" class="text-xl font-extrabold text-slate-900 tabular-nums">৳0</span>
+          <span class="text-xs text-slate-500">Target: <strong id="kpiCurrentTarget" class="text-blue-700 tabular-nums">৳0</strong></span>
+        </div>
+        <div class="mt-2 text-[11px] text-slate-500">Today Current: <strong id="kpiTodayCurrent" class="text-blue-700 tabular-nums">৳0</strong></div>
+      </div>
+
+      <div class="rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50/70 to-white p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-orange-700">Arrear Collection vs Target</span>
+          <span id="arrearPctBadge" class="rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-bold text-orange-800">0%</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpiArrearColl" class="text-xl font-extrabold text-slate-900 tabular-nums">৳0</span>
+          <span class="text-xs text-slate-500">Arrear Due: <strong id="kpiArrearTarget" class="text-orange-700 tabular-nums">৳0</strong></span>
+        </div>
+        <div class="mt-2 text-[11px] text-slate-500">Today Arrear: <strong id="kpiTodayArrear" class="text-orange-700 tabular-nums">৳0</strong></div>
+      </div>
+
+      <div class="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50/70 to-white p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Advance Recovery (No Target)</span>
+          <span class="rounded-full bg-teal-100 px-2.5 py-0.5 text-[11px] font-bold text-teal-800">Bonus</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpiAdvMixTotal" class="text-xl font-extrabold text-slate-900 tabular-nums">৳0</span>
+          <span class="text-xs text-slate-500">Customers: <strong id="kpiAdvMixCust" class="text-teal-700 tabular-nums">0</strong></span>
+        </div>
+        <div class="mt-2 text-[11px] text-slate-500">Today Advance: <strong id="kpiTodayAdvMix" class="text-teal-700 tabular-nums">৳0</strong></div>
+      </div>
     </section>
 
     <!-- Charts Row -->
@@ -307,6 +396,7 @@
           <button data-tab="area" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Area Wise</button>
           <button data-tab="unit" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Unit Wise</button>
           <button data-tab="daily" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Daily Ledger</button>
+          <button data-tab="advance" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Advance Payers</button>
         </div>
       </div>
 

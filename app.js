@@ -224,6 +224,60 @@ function renderKPIs(units) {
   document.getElementById('kpiOverdue2').textContent = fmtNum(sum('overdue2Plus'));
   document.getElementById('kpiOverdue3').textContent = fmtNum(sum('overdue3Plus'));
   document.getElementById('kpiUnitCount').textContent = fmtNum(units.length);
+
+  // Advance collection (no target)
+  const advList = getFilteredAdvanceList();
+  const todayStr = state.data.summary.todayDate;
+  const todayAdv = advList.filter((a) => a.date === todayStr);
+  const totalAdvAmt = advList.reduce((acc, a) => acc + (a.amount || 0), 0);
+  const todayAdvAmt = todayAdv.reduce((acc, a) => acc + (a.amount || 0), 0);
+  document.getElementById('kpiAdvanceTotal').textContent = fmtBDT(totalAdvAmt);
+  document.getElementById('kpiTodayAdvance').textContent = fmtBDT(todayAdvAmt);
+  document.getElementById('kpiTodayAdvanceCust').textContent = fmtNum(todayAdv.length);
+  document.getElementById('kpiAdvanceTotalCust').textContent = fmtNum(advList.length);
+
+  // Current / Arrear / Advance Recovery Mix
+  const mix = state.data.recoveryMix || {};
+  const currColl = mix.monthCurrentCollected || 0;
+  const currTarget = mix.monthCurrentTarget || monthTarget;
+  const arrColl = mix.monthArrearCollected || 0;
+  const arrTarget = mix.monthArrearTarget || 0;
+
+  document.getElementById('kpiCurrentColl').textContent = fmtBDT(currColl);
+  document.getElementById('kpiCurrentTarget').textContent = fmtBDT(currTarget);
+  document.getElementById('currentPctBadge').textContent = `${pct(currColl, currTarget)}%`;
+  document.getElementById('kpiTodayCurrent').textContent = fmtBDT(mix.todayCurrentCollected || 0);
+
+  document.getElementById('kpiArrearColl').textContent = fmtBDT(arrColl);
+  document.getElementById('kpiArrearTarget').textContent = fmtBDT(arrTarget);
+  document.getElementById('arrearPctBadge').textContent = `${pct(arrColl, arrTarget)}%`;
+  document.getElementById('kpiTodayArrear').textContent = fmtBDT(mix.todayArrearCollected || 0);
+
+  document.getElementById('kpiAdvMixTotal').textContent = fmtBDT(totalAdvAmt);
+  document.getElementById('kpiAdvMixCust').textContent = fmtNum(advList.length);
+  document.getElementById('kpiTodayAdvMix').textContent = fmtBDT(todayAdvAmt);
+
+  // National Arrear % & Matured Files Banner
+  const totalRecv = units.reduce((acc, u) => acc + (u.totalReceivable || u.monthTarget || 0), 0);
+  const totalArr = units.reduce((acc, u) => acc + (u.arrearDue || 0), 0);
+  const maturedFiles = units.reduce((acc, u) => acc + (u.maturedFiles || 0), 0);
+  const maturedArrear = units.reduce((acc, u) => acc + (u.maturedArrear || 0), 0);
+  document.getElementById('natTotalReceivable').textContent = fmtBDT(totalRecv);
+  document.getElementById('natTotalArrear').textContent = fmtBDT(totalArr);
+  document.getElementById('natArrearPct').textContent = `${pct(totalArr, totalRecv)}%`;
+  document.getElementById('natMaturedFiles').textContent = fmtNum(maturedFiles);
+  document.getElementById('natMaturedArrear').textContent = fmtBDT(maturedArrear);
+}
+
+function getFilteredAdvanceList() {
+  const list = state.data?.advancePayments || [];
+  return list.filter((a) => {
+    if (state.segment !== 'All' && a.segment !== state.segment) return false;
+    if (state.division !== 'All' && a.division !== state.division) return false;
+    if (state.area !== 'All' && a.area !== state.area) return false;
+    if (state.unit !== 'All' && a.unit !== state.unit) return false;
+    return true;
+  });
 }
 
 function renderCharts() {
@@ -399,6 +453,8 @@ function aggregateBy(units, key) {
         yesterdayPaidCustomers: 0,
         monthTarget: 0,
         monthCollected: 0,
+        totalReceivable: 0,
+        arrearDue: 0,
         overdue1Plus: 0,
         overdue2Plus: 0,
         overdue3Plus: 0,
@@ -413,6 +469,8 @@ function aggregateBy(units, key) {
     row.yesterdayPaidCustomers += u.yesterdayPaidCustomers;
     row.monthTarget += u.monthTarget;
     row.monthCollected += u.monthCollected;
+    row.totalReceivable += (u.totalReceivable || u.monthTarget || 0);
+    row.arrearDue += (u.arrearDue || 0);
     row.overdue1Plus += u.overdue1Plus;
     row.overdue2Plus += u.overdue2Plus;
     row.overdue3Plus += u.overdue3Plus;
@@ -423,6 +481,41 @@ function aggregateBy(units, key) {
 function renderTable(units) {
   const head = document.getElementById('breakdownHead');
   const body = document.getElementById('breakdownBody');
+
+  if (state.activeTab === 'advance') {
+    const advList = getFilteredAdvanceList();
+    head.innerHTML = `
+      <tr>
+        <th class="px-4 py-3.5">Date</th>
+        <th class="px-4 py-3.5">Customer Name</th>
+        <th class="px-4 py-3.5">Order No</th>
+        <th class="px-4 py-3.5">Unit</th>
+        <th class="px-4 py-3.5">Division / Area</th>
+        <th class="px-4 py-3.5">Segment</th>
+        <th class="px-4 py-3.5 text-right">Advance Amount</th>
+      </tr>
+    `;
+    body.innerHTML = advList.length
+      ? advList
+          .map((a, idx) => `
+          <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-cyan-50/30'} hover:bg-cyan-50/70 transition">
+            <td class="px-4 py-3 font-semibold text-slate-900">${a.date}</td>
+            <td class="px-4 py-3 font-bold text-slate-900">${a.customerName}</td>
+            <td class="px-4 py-3 font-mono text-slate-600">${a.orderNo}</td>
+            <td class="px-4 py-3 font-semibold text-indigo-700">${a.unit}</td>
+            <td class="px-4 py-3 text-slate-500">${a.division} &bull; ${a.area}</td>
+            <td class="px-4 py-3">
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${a.segment === 'Sales' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}">
+                ${a.segment}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-right font-extrabold text-cyan-700 tabular-nums">${fmtBDT(a.amount)}</td>
+          </tr>
+        `)
+          .join('')
+      : `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">No advance payments recorded for the selected filters yet.</td></tr>`;
+    return;
+  }
 
   if (state.activeTab === 'daily') {
     head.innerHTML = `
@@ -480,6 +573,9 @@ function renderTable(units) {
       <th class="px-4 py-3.5 text-right">Month Target</th>
       <th class="px-4 py-3.5 text-right">Month Coll.</th>
       <th class="px-4 py-3.5 text-center">Achv %</th>
+      <th class="px-4 py-3.5 text-right">Total Recv.</th>
+      <th class="px-4 py-3.5 text-right">Arrear</th>
+      <th class="px-4 py-3.5 text-center">Arrear %</th>
       <th class="px-4 py-3.5 text-center">1+</th>
       <th class="px-4 py-3.5 text-center">2+</th>
       <th class="px-4 py-3.5 text-center">3+</th>
@@ -490,6 +586,9 @@ function renderTable(units) {
     ? rows
         .map((r, idx) => {
           const mAchv = pct(r.monthCollected, r.monthTarget);
+          const recv = r.totalReceivable || r.monthTarget || 0;
+          const arr = r.arrearDue || 0;
+          const arrPct = pct(arr, recv);
           return `
           <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-indigo-50/30'} hover:bg-indigo-50/70 transition">
             <td class="px-4 py-3 font-bold text-slate-900">
@@ -509,6 +608,11 @@ function renderTable(units) {
             <td class="px-4 py-3 text-center">
               <span class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${achvBadge(mAchv)}">${mAchv}%</span>
             </td>
+            <td class="px-4 py-3 text-right tabular-nums text-slate-600">${fmtBDT(recv)}</td>
+            <td class="px-4 py-3 text-right font-semibold text-orange-700 tabular-nums">${fmtBDT(arr)}</td>
+            <td class="px-4 py-3 text-center">
+              <span class="rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-extrabold text-orange-800">${arrPct}%</span>
+            </td>
             <td class="px-4 py-3 text-center"><span class="rounded bg-amber-100 px-2 py-0.5 font-bold text-amber-800 tabular-nums">${r.overdue1Plus}</span></td>
             <td class="px-4 py-3 text-center"><span class="rounded bg-orange-100 px-2 py-0.5 font-bold text-orange-800 tabular-nums">${r.overdue2Plus}</span></td>
             <td class="px-4 py-3 text-center"><span class="rounded bg-rose-600 px-2 py-0.5 font-bold text-white tabular-nums">${r.overdue3Plus}</span></td>
@@ -516,7 +620,7 @@ function renderTable(units) {
         `;
         })
         .join('')
-    : `<tr><td colspan="11" class="px-4 py-6 text-center text-slate-400">No records match the selected filters.</td></tr>`;
+    : `<tr><td colspan="14" class="px-4 py-6 text-center text-slate-400">No records match the selected filters.</td></tr>`;
 }
 
 function updateActiveButtons() {
