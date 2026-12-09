@@ -2,12 +2,18 @@ name: Sync Runner Collection Dashboard
 
 on:
   schedule:
-    # 02:00 UTC = 08:00 AM Bangladesh Standard Time (UTC+6)
+    # Full sync every day at 08:00 AM BDT (02:00 UTC)
     - cron: '0 2 * * *'
+    # Auto-sync every 15 minutes from 08:00 AM to 09:45 PM BDT (02:00 - 15:45 UTC)
+    - cron: '*/15 2-15 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: sync-runner-dashboard
+  cancel-in-progress: false
 
 jobs:
   sync:
@@ -38,6 +44,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No data changes to commit."
           else
-            git commit -m "chore: daily Runner dashboard sync ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git commit -m "chore: auto-sync Runner dashboard ($(date -u +'%Y-%m-%d %H:%M UTC'))"
             git push
           fi
