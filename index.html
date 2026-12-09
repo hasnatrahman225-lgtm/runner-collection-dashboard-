@@ -21,6 +21,7 @@
     .multi-panel { max-height: 240px; overflow-y: auto; }
     .editable-cell { outline: 1px dashed #818cf8; background: #eef2ff; border-radius: 4px; padding: 1px 4px; cursor: text; }
     .editable-cell:focus { outline: 2px solid #4f46e5; background: #ffffff; }
+    .nowrap-table th, .nowrap-table td { white-space: nowrap; }
   </style>
 </head>
 <body class="min-h-screen text-slate-900">
@@ -431,7 +432,7 @@
       </div>
 
       <div class="w-full overflow-x-auto">
-        <table class="w-full table-auto divide-y divide-slate-200 text-left text-[11px]">
+        <table class="nowrap-table w-full table-auto divide-y divide-slate-200 text-left text-[11px]">
           <thead id="breakdownHead" class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-[10px] font-bold uppercase tracking-tight text-white"></thead>
           <tbody id="breakdownBody" class="divide-y divide-slate-100 bg-white text-slate-700"></tbody>
         </table>
@@ -467,8 +468,8 @@
         </div>
       </div>
 
-      <div class="max-h-[420px] w-full overflow-y-auto">
-        <table class="w-full table-auto divide-y divide-slate-200 text-left text-[11px]">
+      <div class="max-h-[420px] w-full overflow-auto">
+        <table class="nowrap-table w-full table-auto divide-y divide-slate-200 text-left text-[11px]">
           <thead class="sticky top-0 bg-gradient-to-r from-cyan-700 via-sky-700 to-indigo-700 text-[10px] font-bold uppercase tracking-tight text-white">
             <tr>
               <th class="px-2 py-2.5">Date</th>
