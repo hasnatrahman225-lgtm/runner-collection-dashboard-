@@ -7,9 +7,9 @@ Fetches live authenticated data from https://rml.singularitybd.co:
 3. /administrative/credit-sales-organogram (Full Zone / Area / Unit hierarchy)
 4. /administrative/today-collection-details (Daily collections per unit & customer)
 5. /administrative/daily-collectable-details (Full month 1..31 scheduled & pending dues)
-6. /administrative/reports/data/final-collection (Current, Arrear, and Advance breakdown)
 
-Updates data/dashboard_data.json with complete, gap-free daily and unit-level data.
+Allocates every payment against Target Sheet (Arrear -> Current -> Advance)
+and exports unit-level, daily-level, and customer-level payment details.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ import json
 import os
 import re
 import time
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -125,12 +126,10 @@ def load_org_mapping() -> dict[str, dict[str, str]]:
 
 
 def resolve_unit_name(raw_unit: str, _org_units: dict[str, dict[str, Any]]) -> str:
-    """Keep individual sub-unit codes (e.g. SM1-3, SB3-5, A1-1) intact."""
     return (raw_unit or "").strip() or "Unknown"
 
 
 def fetch_target_sheet_rows(session: requests.Session) -> list[tuple[Any, ...]]:
-    """Download Target Sheet Excel from /administrative/target/download (fallback to local file)."""
     try:
         resp = session.get(f"{BASE_URL}/administrative/target/download", timeout=90)
         resp.raise_for_status()
@@ -182,22 +181,6 @@ def post_datatable(
     return {}
 
 
-def fetch_final_collection_month(
-    session: requests.Session,
-    year_month_prefix: str,
-) -> list[dict[str, Any]]:
-    headers = {"X-Requested-With": "XMLHttpRequest", "Accept": "application/json"}
-    resp = session.get(
-        f"{BASE_URL}/administrative/reports/data/final-collection",
-        params={"draw": 1, "start": 0, "length": 2000},
-        headers=headers,
-        timeout=45,
-    )
-    resp.raise_for_status()
-    rows = resp.json().get("data", [])
-    return [r for r in rows if str(r.get("created_at", "")).startswith(year_month_prefix)]
-
-
 def main() -> None:
     emp_id = os.environ.get("RUNNER_EMPLOYEE_ID", "").strip()
     password = os.environ.get("RUNNER_PASSWORD", "").strip()
@@ -208,7 +191,6 @@ def main() -> None:
     now = datetime.now(BDT_TZ)
     today_str = now.strftime("%Y-%m-%d")
     yesterday_str = (now - timedelta(days=1)).strftime("%Y-%m-%d")
-    ym_prefix = now.strftime("%Y-%m")
     next_8am = (now + timedelta(days=1)).replace(hour=8, minute=0, second=0, microsecond=0)
 
     with requests.Session() as session:
@@ -216,7 +198,6 @@ def main() -> None:
         dash_kpis = fetch_dashboard_kpis(session)
         org_units = fetch_organogram_units(session)
         target_rows = fetch_target_sheet_rows(session)
-        final_rows = fetch_final_collection_month(session, ym_prefix)
         cookies = session.cookies
 
     days_in_month = calendar.monthrange(now.year, now.month)[1]
@@ -260,6 +241,7 @@ def main() -> None:
                 "unit": u_name,
                 "subUnits": [],
                 "totalFiles": 0,
+                "monthPaidCustomers": 0,
                 "todayScheduledAmount": 0.0,
                 "todayCollectedAmount": 0.0,
                 "todayScheduledCustomers": 0,
@@ -270,6 +252,12 @@ def main() -> None:
                 "monthTarget": 0.0,
                 "currentTarget": 0.0,
                 "monthCollected": 0.0,
+                "monthCurrentCollected": 0.0,
+                "monthArrearCollected": 0.0,
+                "monthAdvanceCollected": 0.0,
+                "todayCurrentCollected": 0.0,
+                "todayArrearCollected": 0.0,
+                "todayAdvanceCollected": 0.0,
                 "totalReceivable": 0.0,
                 "arrearDue": 0.0,
                 "maturedFiles": 0,
@@ -277,23 +265,28 @@ def main() -> None:
                 "overdue1Plus": 0,
                 "overdue2Plus": 0,
                 "overdue3Plus": 0,
+                "_paid_orders": set(),
             }
         return unit_stats[u_name]
 
     for u_name, info in org_units.items():
         ensure_unit(info["zone"], info["area"], u_name)
 
-    # 1. Process all 4,269+ rows from Target Sheet Excel
-    # Header: Order No, Customer Name, Arrear Target, Current Target, Inst Due Date, Market Receivable, Total Target, Unit Name, Last EMI Date
+    # 1. Process all 4,269+ rows from Target Sheet Excel & build order_targets lookup
+    order_remaining_targets: dict[str, dict[str, float]] = {}
     for row in target_rows:
         if len(row) < 9:
             continue
+        ord_no = str(row[0] or "").strip()
         arr_t = float(row[2] or 0)
         curr_t = float(row[3] or 0)
         recv = float(row[5] or 0)
         tot_t = float(row[6] or 0)
         raw_unit = str(row[7] or "")
         last_emi = str(row[8] or "")[:10]
+
+        if ord_no:
+            order_remaining_targets[ord_no] = {"arrear": arr_t, "current": curr_t}
 
         u = ensure_unit("", "", raw_unit)
         u["totalFiles"] += 1
@@ -313,8 +306,11 @@ def main() -> None:
             u["maturedFiles"] += 1
             u["maturedArrear"] += arr_t if arr_t > 0 else recv
 
-    # 2. Process Daily Trend & Today/Yesterday actual collections + dues
+    # 2. Process Daily Trend, Today/Yesterday & Customer-Wise Payments
     daily_trend: list[dict[str, Any]] = []
+    customer_payments: list[dict[str, Any]] = []
+    advance_payments: list[dict[str, Any]] = []
+
     today_coll_total = 0.0
     today_pend_total = 0.0
     today_paid_cust = 0
@@ -333,36 +329,123 @@ def main() -> None:
         day_paid_cnt = len(coll_rows)
         day_pend_cnt = len(pend_rows)
 
-        daily_trend.append({
-            "date": d_str,
-            "scheduledAmount": round(day_coll_amt + day_pend_amt, 2),
-            "collectedAmount": round(day_coll_amt, 2),
-            "scheduledCustomers": day_paid_cnt + day_pend_cnt,
-            "paidCustomers": day_paid_cnt,
-        })
+        day_curr_amt = 0.0
+        day_arr_amt = 0.0
+        day_adv_amt = 0.0
 
         for r in coll_rows:
-            u = ensure_unit(r.get("zone_name", ""), r.get("area_name", ""), r.get("sub_unit_name") or r.get("unit_name", ""))
-            amt = parse_bdt(r.get("total_collection") or r.get("collection_amount"))
-            u["monthCollected"] += amt
+            raw_u = r.get("sub_unit_name") or r.get("unit_name", "")
+            u = ensure_unit(r.get("zone_name", ""), r.get("area_name", ""), raw_u)
+            coll_only = parse_bdt(r.get("collection_amount"))
+            penalty = parse_bdt(r.get("collection_penalty"))
+            tot_amt = parse_bdt(r.get("total_collection")) or (coll_only + penalty)
+            ord_no = str(r.get("order_no") or "").strip()
+            cust_name = str(r.get("customer_name") or "Customer").split(",")[0].strip()
+
+            # Allocate payment: Arrear -> Current -> Advance
+            rem = coll_only if coll_only > 0 else tot_amt
+            t_info = order_remaining_targets.get(ord_no)
+            p_arr = 0.0
+            p_curr = 0.0
+            p_adv = 0.0
+            if t_info:
+                if t_info["arrear"] > 0 and rem > 0:
+                    take = min(rem, t_info["arrear"])
+                    p_arr += take
+                    t_info["arrear"] -= take
+                    rem -= take
+                if t_info["current"] > 0 and rem > 0:
+                    take = min(rem, t_info["current"])
+                    p_curr += take
+                    t_info["current"] -= take
+                    rem -= take
+                if rem > 0:
+                    p_adv += rem
+            else:
+                p_adv = rem
+
+            if p_adv > 0 and p_arr == 0 and p_curr == 0:
+                p_type = "Advance"
+            elif p_arr > 0 and p_curr == 0 and p_adv == 0:
+                p_type = "Arrear"
+            elif p_curr > 0 and p_arr == 0 and p_adv == 0:
+                p_type = "Current"
+            else:
+                p_type = "Mixed"
+
+            day_curr_amt += p_curr
+            day_arr_amt += p_arr
+            day_adv_amt += p_adv
+
+            u["monthCollected"] += tot_amt
+            u["monthCurrentCollected"] += p_curr
+            u["monthArrearCollected"] += p_arr
+            u["monthAdvanceCollected"] += p_adv
+            if ord_no:
+                u["_paid_orders"].add(ord_no)
+
             if d_str == today_str:
-                u["todayCollectedAmount"] += amt
-                u["todayScheduledAmount"] += amt
+                u["todayCollectedAmount"] += tot_amt
+                u["todayScheduledAmount"] += tot_amt
                 u["todayPaidCustomers"] += 1
                 u["todayScheduledCustomers"] += 1
+                u["todayCurrentCollected"] += p_curr
+                u["todayArrearCollected"] += p_arr
+                u["todayAdvanceCollected"] += p_adv
             elif d_str == yesterday_str:
-                u["yesterdayCollectedAmount"] += amt
+                u["yesterdayCollectedAmount"] += tot_amt
                 u["yesterdayPaidCustomers"] += 1
                 u["yesterdayScheduledCustomers"] += 1
 
+            customer_payments.append({
+                "date": d_str,
+                "orderNo": ord_no,
+                "customerName": cust_name,
+                "unit": u["unit"],
+                "division": u["division"],
+                "area": u["area"],
+                "segment": u["segment"],
+                "collectionAmount": round(coll_only, 2),
+                "penalty": round(penalty, 2),
+                "totalAmount": round(tot_amt, 2),
+                "currentAmount": round(p_curr, 2),
+                "arrearAmount": round(p_arr, 2),
+                "advanceAmount": round(p_adv, 2),
+                "type": p_type,
+            })
+
+            if p_adv > 0:
+                advance_payments.append({
+                    "date": d_str,
+                    "customerName": cust_name,
+                    "orderNo": ord_no,
+                    "unit": u["unit"],
+                    "division": u["division"],
+                    "area": u["area"],
+                    "segment": u["segment"],
+                    "amount": round(p_adv, 2),
+                })
+
         for r in pend_rows:
-            u = ensure_unit(r.get("zone_name", ""), r.get("area_name", ""), r.get("sub_unit_name") or r.get("unit_name", ""))
+            raw_u = r.get("sub_unit_name") or r.get("unit_name", "")
+            u = ensure_unit(r.get("zone_name", ""), r.get("area_name", ""), raw_u)
             amt = parse_bdt(r.get("total_collectable") or r.get("target_total"))
             if d_str == today_str:
                 u["todayScheduledAmount"] += amt
                 u["todayScheduledCustomers"] += 1
             elif d_str == yesterday_str:
                 u["yesterdayScheduledCustomers"] += 1
+
+        daily_trend.append({
+            "date": d_str,
+            "scheduledAmount": round(day_coll_amt + day_pend_amt, 2),
+            "collectedAmount": round(day_coll_amt, 2),
+            "currentCollected": round(day_curr_amt, 2),
+            "arrearCollected": round(day_arr_amt, 2),
+            "advanceCollected": round(day_adv_amt, 2),
+            "scheduledCustomers": day_paid_cnt + day_pend_cnt,
+            "paidCustomers": day_paid_cnt,
+        })
 
         if d_str == today_str:
             today_coll_total = day_coll_amt
@@ -375,54 +458,25 @@ def main() -> None:
             yest_paid_cust = day_paid_cnt
             yest_pend_cust = day_pend_cnt
 
-    # 3. Process Current / Arrear / Advance from final-collection
-    month_curr_coll = 0.0
-    month_arr_coll = 0.0
-    today_curr_coll = 0.0
-    today_arr_coll = 0.0
-    advance_payments: list[dict[str, Any]] = []
-
-    for r in final_rows:
-        c_date = str(r.get("created_at", ""))[:10]
-        curr = parse_bdt(r.get("current_amount"))
-        arr = parse_bdt(r.get("areer_amount"))
-        adv = parse_bdt(r.get("advanced_collection"))
-        month_curr_coll += curr
-        month_arr_coll += arr
-        if c_date == today_str:
-            today_curr_coll += curr
-            today_arr_coll += arr
-        if adv > 0:
-            raw_unit = str(r.get("unit_id") or "")
-            u_name = resolve_unit_name(raw_unit, org_units)
-            org = org_units.get(u_name, {})
-            z = org.get("zone", "Unknown")
-            a = org.get("area", "Unknown")
-            advance_payments.append({
-                "date": c_date,
-                "customerName": r.get("customer_name") or r.get("employee_name") or "Customer",
-                "orderNo": r.get("order_no") or "",
-                "unit": u_name,
-                "division": z,
-                "area": a,
-                "segment": classify_segment(z, a, u_name),
-                "amount": round(adv, 2),
-            })
-
     final_units: list[dict[str, Any]] = []
     for u in unit_stats.values():
-        u["monthTarget"] = round(u["monthTarget"], 2)
-        u["currentTarget"] = round(u["currentTarget"], 2)
-        u["totalReceivable"] = round(u["totalReceivable"], 2)
-        u["arrearDue"] = round(u["arrearDue"], 2)
-        u["maturedArrear"] = round(u["maturedArrear"], 2)
-        u["todayScheduledAmount"] = round(u["todayScheduledAmount"], 2)
-        u["todayCollectedAmount"] = round(u["todayCollectedAmount"], 2)
-        u["yesterdayCollectedAmount"] = round(u["yesterdayCollectedAmount"], 2)
-        u["monthCollected"] = round(u["monthCollected"], 2)
+        paid_set = u.pop("_paid_orders")
+        u["monthPaidCustomers"] = len(paid_set)
+        # Skip empty placeholder Unknown unit if it has zero activity
+        if u["unit"] == "Unknown" and u["totalFiles"] == 0 and u["monthCollected"] == 0:
+            continue
+        for k in [
+            "monthTarget", "currentTarget", "totalReceivable", "arrearDue", "maturedArrear",
+            "todayScheduledAmount", "todayCollectedAmount", "yesterdayCollectedAmount",
+            "monthCollected", "monthCurrentCollected", "monthArrearCollected", "monthAdvanceCollected",
+            "todayCurrentCollected", "todayArrearCollected", "todayAdvanceCollected",
+        ]:
+            u[k] = round(u[k], 2)
         final_units.append(u)
 
     final_units.sort(key=lambda x: (x["segment"], x["division"], x["unit"]))
+    customer_payments.sort(key=lambda x: x["date"], reverse=True)
+    advance_payments.sort(key=lambda x: x["date"], reverse=True)
 
     total_month_target = round(sum(u["monthTarget"] for u in final_units), 2)
     total_curr_target = round(sum(u["currentTarget"] for u in final_units), 2)
@@ -432,7 +486,7 @@ def main() -> None:
     existing["meta"]["nextScheduledSync"] = next_8am.isoformat()
     existing["meta"]["note"] = (
         f"Live synced from Runner Target Sheet ({len(target_rows)} files) & daily APIs on "
-        f"{now.strftime('%d %b %Y %H:%M BDT')}: {len(final_units)} units."
+        f"{now.strftime('%d %b %Y %H:%M BDT')}: {len(final_units)} units, {len(customer_payments)} customer payments."
     )
 
     existing["summary"] = {
@@ -455,21 +509,24 @@ def main() -> None:
         "monthlyTarget": total_month_target,
     }
     existing["recoveryMix"] = {
-        "monthCurrentCollected": round(month_curr_coll, 2),
+        "monthCurrentCollected": round(sum(u["monthCurrentCollected"] for u in final_units), 2),
         "monthCurrentTarget": total_curr_target,
-        "monthArrearCollected": round(month_arr_coll, 2),
+        "monthArrearCollected": round(sum(u["monthArrearCollected"] for u in final_units), 2),
         "monthArrearTarget": total_arrear_due,
-        "todayCurrentCollected": round(today_curr_coll, 2),
-        "todayArrearCollected": round(today_arr_coll, 2),
+        "monthAdvanceCollected": round(sum(u["monthAdvanceCollected"] for u in final_units), 2),
+        "todayCurrentCollected": round(sum(u["todayCurrentCollected"] for u in final_units), 2),
+        "todayArrearCollected": round(sum(u["todayArrearCollected"] for u in final_units), 2),
+        "todayAdvanceCollected": round(sum(u["todayAdvanceCollected"] for u in final_units), 2),
     }
     existing["advancePayments"] = advance_payments
+    existing["customerPayments"] = customer_payments
     existing["dailyTrend"] = daily_trend
     existing["units"] = final_units
 
     DATA_PATH.write_text(json.dumps(existing, indent=2), encoding="utf-8")
     print(
-        f"Synced {len(target_rows)} files across {len(final_units)} units, "
-        f"{len(daily_trend)} days at {now.isoformat()}"
+        f"Synced {len(target_rows)} files, {len(final_units)} units, "
+        f"{len(customer_payments)} customer payments, {len(advance_payments)} advance payments"
     )
 
 
