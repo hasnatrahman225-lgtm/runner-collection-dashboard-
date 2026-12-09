@@ -5,33 +5,38 @@ const state = {
   segment: 'All', // 'All' | 'Sales' | 'Credit Sales'
   year: '2026',
   month: '12',
-  division: 'All',
-  district: 'All',
-  area: 'All',
-  unit: 'All',
-  activeTab: 'unit', // 'division' | 'area' | 'unit' | 'daily'
+  // Multi-select arrays (empty array = All)
+  division: [],
+  district: [],
+  area: [],
+  unit: [],
+  activeTab: 'unit', // 'division' | 'area' | 'unit' | 'daily' | 'advance'
+  tableSearch: '',
+  custSearch: '',
+  custType: 'All',
+  custDate: 'All',
+  custUnitPin: 'All',
   charts: {
     daily: null,
     monthly: null,
   },
 };
 
-const fmtBDT = (num) => {
-  const n = Math.round(Number(num) || 0);
-  return '৳' + n.toLocaleString('en-IN');
-};
-
+const fmtBDT = (num) => '৳' + Math.round(Number(num) || 0).toLocaleString('en-IN');
 const fmtNum = (num) => (Number(num) || 0).toLocaleString('en-IN');
-
-const pct = (part, total) => {
-  if (!total || total <= 0) return 0;
-  return Math.round((part / total) * 1000) / 10;
-};
+const pct = (part, total) => (!total || total <= 0 ? 0 : Math.round((part / total) * 1000) / 10);
 
 const achvBadge = (val) => {
   if (val >= 80) return 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300';
   if (val >= 50) return 'bg-amber-100 text-amber-800 ring-1 ring-amber-300';
   return 'bg-rose-100 text-rose-800 ring-1 ring-rose-300';
+};
+
+const typeBadge = (t) => {
+  if (t === 'Current') return 'bg-blue-100 text-blue-800';
+  if (t === 'Arrear') return 'bg-orange-100 text-orange-800';
+  if (t === 'Advance') return 'bg-cyan-100 text-cyan-800';
+  return 'bg-purple-100 text-purple-800';
 };
 
 async function loadData() {
@@ -48,7 +53,8 @@ async function loadData() {
       hour: '2-digit',
       minute: '2-digit',
     });
-    populateFilterOptions();
+    populateMultiSelects();
+    populateCustomerDates();
     renderAll();
   } catch (err) {
     console.error('Failed to load dashboard_data.json:', err);
@@ -60,103 +66,139 @@ function getFilteredUnits() {
   if (!state.data) return [];
   return state.data.units.filter((u) => {
     if (state.segment !== 'All' && u.segment !== state.segment) return false;
-    if (state.division !== 'All' && u.division !== state.division) return false;
-    if (state.district !== 'All' && u.district !== state.district) return false;
-    if (state.area !== 'All' && u.area !== state.area) return false;
-    if (state.unit !== 'All' && u.unit !== state.unit) return false;
+    if (state.division.length && !state.division.includes(u.division)) return false;
+    if (state.district.length && !state.district.includes(u.district)) return false;
+    if (state.area.length && !state.area.includes(u.area)) return false;
+    if (state.unit.length && !state.unit.includes(u.unit)) return false;
     return true;
   });
 }
 
-function populateSelect(id, values, allLabel, currentVal) {
-  const el = document.getElementById(id);
+function renderMultiDropdown(key, values, allLabel) {
+  const container = document.querySelector(`[data-multi="${key}"]`);
+  const btnLabel = container.querySelector('.multi-label');
+  const dropdown = container.querySelector('.multi-dropdown');
   const unique = [...new Set(values)].sort();
-  el.innerHTML = `<option value="All">${allLabel}</option>`;
-  unique.forEach((v) => {
-    const opt = document.createElement('option');
-    opt.value = v;
-    opt.textContent = v;
-    el.appendChild(opt);
+
+  state[key] = state[key].filter((v) => unique.includes(v));
+  const selected = state[key];
+
+  if (selected.length === 0) {
+    btnLabel.textContent = allLabel;
+  } else if (selected.length === 1) {
+    btnLabel.textContent = selected[0];
+  } else {
+    btnLabel.textContent = `${selected[0]} +${selected.length - 1}`;
+  }
+
+  dropdown.innerHTML = `
+    <div class="mb-1.5 flex items-center justify-between border-b border-slate-100 pb-1.5">
+      <button type="button" data-action="all" class="text-[11px] font-bold text-indigo-600 hover:underline">Select All</button>
+      <button type="button" data-action="clear" class="text-[11px] font-bold text-rose-600 hover:underline">Clear</button>
+    </div>
+    <div class="multi-panel space-y-1">
+      ${unique
+        .map(
+          (v) => `
+        <label class="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-xs hover:bg-indigo-50">
+          <input type="checkbox" value="${v}" ${selected.includes(v) ? 'checked' : ''} class="rounded border-slate-300 text-indigo-600" />
+          <span class="truncate font-medium text-slate-700">${v}</span>
+        </label>
+      `
+        )
+        .join('')}
+    </div>
+  `;
+
+  dropdown.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const checked = [...dropdown.querySelectorAll('input:checked')].map((i) => i.value);
+      state[key] = checked;
+      if (['division', 'district', 'area'].includes(key)) {
+        populateMultiSelects();
+      } else {
+        renderMultiDropdown(key, unique, allLabel);
+      }
+      renderAll();
+    });
   });
-  el.value = unique.includes(currentVal) ? currentVal : 'All';
-  return el.value;
+
+  dropdown.querySelector('[data-action="all"]').addEventListener('click', () => {
+    state[key] = [...unique];
+    populateMultiSelects();
+    renderAll();
+  });
+
+  dropdown.querySelector('[data-action="clear"]').addEventListener('click', () => {
+    state[key] = [];
+    populateMultiSelects();
+    renderAll();
+  });
 }
 
-function populateFilterOptions() {
+function populateMultiSelects() {
   const segUnits = state.data.units.filter(
     (u) => state.segment === 'All' || u.segment === state.segment
   );
-
-  state.division = populateSelect(
-    'filterDivision',
-    segUnits.map((u) => u.division),
-    'All Divisions',
-    state.division
-  );
+  renderMultiDropdown('division', segUnits.map((u) => u.division), 'All Divisions');
 
   const divUnits = segUnits.filter(
-    (u) => state.division === 'All' || u.division === state.division
+    (u) => !state.division.length || state.division.includes(u.division)
   );
-  state.district = populateSelect(
-    'filterDistrict',
-    divUnits.map((u) => u.district),
-    'All Districts',
-    state.district
-  );
+  renderMultiDropdown('district', divUnits.map((u) => u.district), 'All Districts');
 
   const distUnits = divUnits.filter(
-    (u) => state.district === 'All' || u.district === state.district
+    (u) => !state.district.length || state.district.includes(u.district)
   );
-  state.area = populateSelect(
-    'filterArea',
-    distUnits.map((u) => u.area),
-    'All Areas',
-    state.area
-  );
+  renderMultiDropdown('area', distUnits.map((u) => u.area), 'All Areas');
 
   const areaUnits = distUnits.filter(
-    (u) => state.area === 'All' || u.area === state.area
+    (u) => !state.area.length || state.area.includes(u.area)
   );
-  state.unit = populateSelect(
-    'filterUnit',
-    areaUnits.map((u) => u.unit),
-    'All Units',
-    state.unit
-  );
+  renderMultiDropdown('unit', areaUnits.map((u) => u.unit), 'All Units');
+}
+
+function populateCustomerDates() {
+  const sel = document.getElementById('custDateFilter');
+  const dates = [...new Set((state.data.customerPayments || []).map((p) => p.date))].sort().reverse();
+  sel.innerHTML = '<option value="All">All Dates</option>';
+  dates.forEach((d) => {
+    const opt = document.createElement('option');
+    opt.value = d;
+    opt.textContent = d;
+    sel.appendChild(opt);
+  });
+}
+
+function getFilteredAdvanceList() {
+  const list = state.data?.advancePayments || [];
+  return list.filter((a) => {
+    if (state.segment !== 'All' && a.segment !== state.segment) return false;
+    if (state.division.length && !state.division.includes(a.division)) return false;
+    if (state.area.length && !state.area.includes(a.area)) return false;
+    if (state.unit.length && !state.unit.includes(a.unit)) return false;
+    return true;
+  });
 }
 
 function renderKPIs(units) {
   const isUnfilteredAll =
     state.segment === 'All' &&
-    state.division === 'All' &&
-    state.district === 'All' &&
-    state.area === 'All' &&
-    state.unit === 'All';
+    !state.division.length &&
+    !state.district.length &&
+    !state.area.length &&
+    !state.unit.length;
 
   const sum = (key) => units.reduce((acc, u) => acc + (u[key] || 0), 0);
 
-  const todayCollected = isUnfilteredAll
-    ? state.data.summary.todayCollectionAmount
-    : sum('todayCollectedAmount');
-  const todayScheduled = isUnfilteredAll
-    ? state.data.summary.todayScheduledAmount
-    : sum('todayScheduledAmount');
-  const todayPaidCust = isUnfilteredAll
-    ? state.data.summary.todayPaidCustomers
-    : sum('todayPaidCustomers');
-  const todaySchedCust = isUnfilteredAll
-    ? state.data.summary.todayScheduledCustomers
-    : sum('todayScheduledCustomers');
+  const todayCollected = isUnfilteredAll ? state.data.summary.todayCollectionAmount : sum('todayCollectedAmount');
+  const todayScheduled = isUnfilteredAll ? state.data.summary.todayScheduledAmount : sum('todayScheduledAmount');
+  const todayPaidCust = isUnfilteredAll ? state.data.summary.todayPaidCustomers : sum('todayPaidCustomers');
+  const todaySchedCust = isUnfilteredAll ? state.data.summary.todayScheduledCustomers : sum('todayScheduledCustomers');
 
-  const yestCollected = isUnfilteredAll
-    ? state.data.summary.yesterdayCollectedAmount
-    : sum('yesterdayCollectedAmount');
-  const yestPaidCust = isUnfilteredAll
-    ? state.data.summary.yesterdayPaidCustomers
-    : sum('yesterdayPaidCustomers');
-  const yestSchedCust = isUnfilteredAll
-    ? state.data.summary.yesterdayScheduledCustomers
-    : sum('yesterdayScheduledCustomers');
+  const yestCollected = isUnfilteredAll ? state.data.summary.yesterdayCollectedAmount : sum('yesterdayCollectedAmount');
+  const yestPaidCust = isUnfilteredAll ? state.data.summary.yesterdayPaidCustomers : sum('yesterdayPaidCustomers');
+  const yestSchedCust = isUnfilteredAll ? state.data.summary.yesterdayScheduledCustomers : sum('yesterdayScheduledCustomers');
 
   const todayPct = pct(todayCollected, todayScheduled);
   document.getElementById('kpiTodayCollected').textContent = fmtBDT(todayCollected);
@@ -172,10 +214,10 @@ function renderKPIs(units) {
   document.getElementById('yesterdayProgressBar').style.width = `${Math.min(yestCustPct, 100)}%`;
   document.getElementById('kpiYesterdayCustomers').textContent = `${fmtNum(yestPaidCust)} / ${fmtNum(yestSchedCust)}`;
 
-  // Monthly or Full Year calculation
+  // Monthly / Full Year
   let monthCollected = sum('monthCollected');
   let monthTarget = sum('monthTarget');
-  let periodLabel = 'This Month Achievement';
+  let periodLabel = 'Dec 2026 Achievement';
 
   if (state.month === 'All') {
     periodLabel = `Full Year (${state.year}) Achievement`;
@@ -205,79 +247,73 @@ function renderKPIs(units) {
       }
     }
   } else if (isUnfilteredAll) {
-    monthCollected = state.data.summary.thisMonthCollection;
+    monthCollected = state.data.summary.thisMonthCollection || monthCollected;
     monthTarget = state.data.summary.monthlyTarget;
   }
 
   const mPct = pct(monthCollected, monthTarget);
   const gap = Math.max(0, monthTarget - monthCollected);
+  const monthPaidCust = sum('monthPaidCustomers');
   document.getElementById('periodLabel').textContent = periodLabel;
   document.getElementById('kpiMonthCollected').textContent = fmtBDT(monthCollected);
   document.getElementById('kpiMonthTarget').textContent = fmtBDT(monthTarget);
   document.getElementById('kpiMonthRemaining').textContent = fmtBDT(gap);
   document.getElementById('monthPctBadge').textContent = `${mPct}%`;
   document.getElementById('monthProgressBar').style.width = `${Math.min(mPct, 100)}%`;
+  document.getElementById('kpiMonthPaidCust').textContent = `${fmtNum(monthPaidCust)} cust`;
   document.getElementById('kpiLastMonth').textContent = fmtBDT(state.data.summary.lastMonthCollection);
 
-  // Overdue counts
+  // Overdue & Total Files
+  const totalFiles = sum('totalFiles');
   document.getElementById('kpiOverdue1').textContent = fmtNum(sum('overdue1Plus'));
   document.getElementById('kpiOverdue2').textContent = fmtNum(sum('overdue2Plus'));
   document.getElementById('kpiOverdue3').textContent = fmtNum(sum('overdue3Plus'));
+  document.getElementById('kpiTotalFiles').textContent = fmtNum(totalFiles);
   document.getElementById('kpiUnitCount').textContent = fmtNum(units.length);
 
-  // Advance collection (no target)
+  // Advance collection
   const advList = getFilteredAdvanceList();
   const todayStr = state.data.summary.todayDate;
   const todayAdv = advList.filter((a) => a.date === todayStr);
-  const totalAdvAmt = advList.reduce((acc, a) => acc + (a.amount || 0), 0);
-  const todayAdvAmt = todayAdv.reduce((acc, a) => acc + (a.amount || 0), 0);
+  const totalAdvAmt = sum('monthAdvanceCollected') || advList.reduce((acc, a) => acc + (a.amount || 0), 0);
+  const todayAdvAmt = sum('todayAdvanceCollected') || todayAdv.reduce((acc, a) => acc + (a.amount || 0), 0);
   document.getElementById('kpiAdvanceTotal').textContent = fmtBDT(totalAdvAmt);
   document.getElementById('kpiTodayAdvance').textContent = fmtBDT(todayAdvAmt);
   document.getElementById('kpiTodayAdvanceCust').textContent = fmtNum(todayAdv.length);
   document.getElementById('kpiAdvanceTotalCust').textContent = fmtNum(advList.length);
 
-  // Current / Arrear / Advance Recovery Mix
-  const mix = state.data.recoveryMix || {};
-  const currColl = mix.monthCurrentCollected || 0;
-  const currTarget = mix.monthCurrentTarget || monthTarget;
-  const arrColl = mix.monthArrearCollected || 0;
-  const arrTarget = mix.monthArrearTarget || 0;
+  // Current / Arrear / Advance Recovery Mix (filtered dynamically by units)
+  const currColl = sum('monthCurrentCollected');
+  const currTarget = sum('currentTarget');
+  const arrColl = sum('monthArrearCollected');
+  const arrTarget = sum('arrearDue');
 
   document.getElementById('kpiCurrentColl').textContent = fmtBDT(currColl);
   document.getElementById('kpiCurrentTarget').textContent = fmtBDT(currTarget);
   document.getElementById('currentPctBadge').textContent = `${pct(currColl, currTarget)}%`;
-  document.getElementById('kpiTodayCurrent').textContent = fmtBDT(mix.todayCurrentCollected || 0);
+  document.getElementById('kpiTodayCurrent').textContent = fmtBDT(sum('todayCurrentCollected'));
 
   document.getElementById('kpiArrearColl').textContent = fmtBDT(arrColl);
   document.getElementById('kpiArrearTarget').textContent = fmtBDT(arrTarget);
   document.getElementById('arrearPctBadge').textContent = `${pct(arrColl, arrTarget)}%`;
-  document.getElementById('kpiTodayArrear').textContent = fmtBDT(mix.todayArrearCollected || 0);
+  document.getElementById('kpiTodayArrear').textContent = fmtBDT(sum('todayArrearCollected'));
 
   document.getElementById('kpiAdvMixTotal').textContent = fmtBDT(totalAdvAmt);
   document.getElementById('kpiAdvMixCust').textContent = fmtNum(advList.length);
   document.getElementById('kpiTodayAdvMix').textContent = fmtBDT(todayAdvAmt);
 
-  // National Arrear % & Matured Files Banner
+  // National Portfolio Banner
   const totalRecv = units.reduce((acc, u) => acc + (u.totalReceivable || u.monthTarget || 0), 0);
-  const totalArr = units.reduce((acc, u) => acc + (u.arrearDue || 0), 0);
-  const maturedFiles = units.reduce((acc, u) => acc + (u.maturedFiles || 0), 0);
-  const maturedArrear = units.reduce((acc, u) => acc + (u.maturedArrear || 0), 0);
+  const totalArr = sum('arrearDue');
+  const maturedFiles = sum('maturedFiles');
+  const maturedArrear = sum('maturedArrear');
+  document.getElementById('natTotalFiles').textContent = fmtNum(totalFiles);
+  document.getElementById('natPaidCustomers').textContent = fmtNum(monthPaidCust);
   document.getElementById('natTotalReceivable').textContent = fmtBDT(totalRecv);
   document.getElementById('natTotalArrear').textContent = fmtBDT(totalArr);
   document.getElementById('natArrearPct').textContent = `${pct(totalArr, totalRecv)}%`;
   document.getElementById('natMaturedFiles').textContent = fmtNum(maturedFiles);
   document.getElementById('natMaturedArrear').textContent = fmtBDT(maturedArrear);
-}
-
-function getFilteredAdvanceList() {
-  const list = state.data?.advancePayments || [];
-  return list.filter((a) => {
-    if (state.segment !== 'All' && a.segment !== state.segment) return false;
-    if (state.division !== 'All' && a.division !== state.division) return false;
-    if (state.area !== 'All' && a.area !== state.area) return false;
-    if (state.unit !== 'All' && a.unit !== state.unit) return false;
-    return true;
-  });
 }
 
 function renderCharts() {
@@ -296,18 +332,8 @@ function renderCharts() {
     data: {
       labels: dLabels,
       datasets: [
-        {
-          label: 'Collected (M BDT)',
-          data: dCollected,
-          backgroundColor: '#10b981',
-          borderRadius: 6,
-        },
-        {
-          label: 'Scheduled Target (M BDT)',
-          data: dScheduled,
-          backgroundColor: '#6366f1',
-          borderRadius: 6,
-        },
+        { label: 'Collected (M BDT)', data: dCollected, backgroundColor: '#10b981', borderRadius: 6 },
+        { label: 'Scheduled Target (M BDT)', data: dScheduled, backgroundColor: '#6366f1', borderRadius: 6 },
       ],
     },
     options: {
@@ -345,22 +371,10 @@ function renderCharts() {
     },
   ];
   if (state.segment === 'All' || state.segment === 'Sales') {
-    datasets.push({
-      label: 'Sales (S) - M BDT',
-      data: mSales,
-      backgroundColor: '#0ea5e9',
-      borderRadius: 5,
-      order: 1,
-    });
+    datasets.push({ label: 'Sales (S) - M BDT', data: mSales, backgroundColor: '#0ea5e9', borderRadius: 5, order: 1 });
   }
   if (state.segment === 'All' || state.segment === 'Credit Sales') {
-    datasets.push({
-      label: 'Credit Sales - M BDT',
-      data: mCredit,
-      backgroundColor: '#8b5cf6',
-      borderRadius: 5,
-      order: 2,
-    });
+    datasets.push({ label: 'Credit Sales - M BDT', data: mCredit, backgroundColor: '#8b5cf6', borderRadius: 5, order: 2 });
   }
 
   state.charts.monthly = new Chart(monthlyCtx, {
@@ -383,6 +397,7 @@ function renderInsights(units) {
   const riskEl = document.getElementById('riskUnitsList');
 
   const sortedTop = [...units]
+    .filter((u) => u.todayScheduledCustomers > 0)
     .sort((a, b) => pct(b.todayPaidCustomers, b.todayScheduledCustomers) - pct(a.todayPaidCustomers, a.todayScheduledCustomers))
     .slice(0, 4);
 
@@ -398,7 +413,7 @@ function renderInsights(units) {
                   <span class="font-bold text-slate-900 text-xs">${u.unit}</span>
                   <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${u.segment === 'Sales' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}">${u.segment === 'Sales' ? 'S' : 'CR'}</span>
                 </div>
-                <div class="text-[11px] text-slate-500">${u.division} &bull; ${u.area}</div>
+                <div class="text-[11px] text-slate-500">${u.division} &bull; ${u.area} &bull; ${u.totalFiles || 0} files</div>
               </div>
               <div class="text-right">
                 <div class="text-xs font-extrabold text-emerald-600 tabular-nums">${rate}% Paid <span class="text-slate-400 font-normal">(${u.todayPaidCustomers}/${u.todayScheduledCustomers})</span></div>
@@ -408,11 +423,9 @@ function renderInsights(units) {
           `;
         })
         .join('')
-    : '<p class="py-4 text-xs text-slate-400">No units match current filter.</p>';
+    : '<p class="py-4 text-xs text-slate-400">No scheduled collections for today in current filter.</p>';
 
-  const sortedRisk = [...units]
-    .sort((a, b) => b.overdue3Plus - a.overdue3Plus)
-    .slice(0, 4);
+  const sortedRisk = [...units].sort((a, b) => b.overdue3Plus - a.overdue3Plus).slice(0, 4);
 
   riskEl.innerHTML = sortedRisk.length
     ? sortedRisk
@@ -423,7 +436,7 @@ function renderInsights(units) {
                 <span class="font-bold text-slate-900 text-xs">${u.unit}</span>
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${u.segment === 'Sales' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}">${u.segment === 'Sales' ? 'S' : 'CR'}</span>
               </div>
-              <div class="text-[11px] text-slate-500">${u.division} &bull; ${u.district}</div>
+              <div class="text-[11px] text-slate-500">${u.division} &bull; ${u.district} &bull; ${u.totalFiles || 0} files</div>
             </div>
             <div class="flex items-center gap-1.5 text-xs tabular-nums">
               <span class="rounded-md bg-amber-100 px-2 py-0.5 font-bold text-amber-800">1+: ${u.overdue1Plus}</span>
@@ -445,12 +458,12 @@ function aggregateBy(units, key) {
         label: k,
         segment: u.segment,
         division: u.division,
+        totalFiles: 0,
+        monthPaidCustomers: 0,
         todayScheduledAmount: 0,
         todayCollectedAmount: 0,
         todayScheduledCustomers: 0,
         todayPaidCustomers: 0,
-        yesterdayScheduledCustomers: 0,
-        yesterdayPaidCustomers: 0,
         monthTarget: 0,
         monthCollected: 0,
         totalReceivable: 0,
@@ -461,12 +474,12 @@ function aggregateBy(units, key) {
       });
     }
     const row = map.get(k);
+    row.totalFiles += (u.totalFiles || 0);
+    row.monthPaidCustomers += (u.monthPaidCustomers || 0);
     row.todayScheduledAmount += u.todayScheduledAmount;
     row.todayCollectedAmount += u.todayCollectedAmount;
     row.todayScheduledCustomers += u.todayScheduledCustomers;
     row.todayPaidCustomers += u.todayPaidCustomers;
-    row.yesterdayScheduledCustomers += u.yesterdayScheduledCustomers;
-    row.yesterdayPaidCustomers += u.yesterdayPaidCustomers;
     row.monthTarget += u.monthTarget;
     row.monthCollected += u.monthCollected;
     row.totalReceivable += (u.totalReceivable || u.monthTarget || 0);
@@ -481,9 +494,12 @@ function aggregateBy(units, key) {
 function renderTable(units) {
   const head = document.getElementById('breakdownHead');
   const body = document.getElementById('breakdownBody');
+  const q = state.tableSearch.trim().toLowerCase();
 
   if (state.activeTab === 'advance') {
-    const advList = getFilteredAdvanceList();
+    const advList = getFilteredAdvanceList().filter(
+      (a) => !q || `${a.customerName} ${a.orderNo} ${a.unit} ${a.division}`.toLowerCase().includes(q)
+    );
     head.innerHTML = `
       <tr>
         <th class="px-4 py-3.5">Date</th>
@@ -504,16 +520,12 @@ function renderTable(units) {
             <td class="px-4 py-3 font-mono text-slate-600">${a.orderNo}</td>
             <td class="px-4 py-3 font-semibold text-indigo-700">${a.unit}</td>
             <td class="px-4 py-3 text-slate-500">${a.division} &bull; ${a.area}</td>
-            <td class="px-4 py-3">
-              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${a.segment === 'Sales' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}">
-                ${a.segment}
-              </span>
-            </td>
+            <td class="px-4 py-3"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${a.segment === 'Sales' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}">${a.segment}</span></td>
             <td class="px-4 py-3 text-right font-extrabold text-cyan-700 tabular-nums">${fmtBDT(a.amount)}</td>
           </tr>
         `)
           .join('')
-      : `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">No advance payments recorded for the selected filters yet.</td></tr>`;
+      : `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">No advance payments found.</td></tr>`;
     return;
   }
 
@@ -523,26 +535,28 @@ function renderTable(units) {
         <th class="px-4 py-3.5">Date</th>
         <th class="px-4 py-3.5 text-right">Scheduled Target</th>
         <th class="px-4 py-3.5 text-right">Collected</th>
-        <th class="px-4 py-3.5 text-center">Target Achv %</th>
-        <th class="px-4 py-3.5 text-right">Sched. Customers</th>
-        <th class="px-4 py-3.5 text-right">Paid Customers</th>
-        <th class="px-4 py-3.5 text-center">Customer Rate</th>
+        <th class="px-4 py-3.5 text-right">Current</th>
+        <th class="px-4 py-3.5 text-right">Arrear</th>
+        <th class="px-4 py-3.5 text-right">Advance</th>
+        <th class="px-4 py-3.5 text-center">Achv %</th>
+        <th class="px-4 py-3.5 text-center">Cust (P/S)</th>
       </tr>
     `;
     body.innerHTML = [...state.data.dailyTrend]
+      .filter((d) => !q || d.date.includes(q))
       .reverse()
       .map((d, idx) => {
         const amtRate = pct(d.collectedAmount, d.scheduledAmount);
-        const custRate = pct(d.paidCustomers, d.scheduledCustomers);
         return `
         <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-indigo-50/30'} hover:bg-indigo-50/70 transition">
           <td class="px-4 py-3 font-bold text-slate-900">${d.date}</td>
           <td class="px-4 py-3 text-right tabular-nums text-slate-700">${fmtBDT(d.scheduledAmount)}</td>
           <td class="px-4 py-3 text-right font-bold text-emerald-700 tabular-nums">${fmtBDT(d.collectedAmount)}</td>
+          <td class="px-4 py-3 text-right tabular-nums text-blue-700">${fmtBDT(d.currentCollected || 0)}</td>
+          <td class="px-4 py-3 text-right tabular-nums text-orange-700">${fmtBDT(d.arrearCollected || 0)}</td>
+          <td class="px-4 py-3 text-right tabular-nums text-cyan-700">${fmtBDT(d.advanceCollected || 0)}</td>
           <td class="px-4 py-3 text-center"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${achvBadge(amtRate)}">${amtRate}%</span></td>
-          <td class="px-4 py-3 text-right tabular-nums">${fmtNum(d.scheduledCustomers)}</td>
-          <td class="px-4 py-3 text-right tabular-nums">${fmtNum(d.paidCustomers)}</td>
-          <td class="px-4 py-3 text-center"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${achvBadge(custRate)}">${custRate}%</span></td>
+          <td class="px-4 py-3 text-center font-semibold tabular-nums">${d.paidCustomers} / ${d.scheduledCustomers}</td>
         </tr>
       `;
       })
@@ -563,22 +577,28 @@ function renderTable(units) {
     firstColTitle = 'Unit';
   }
 
+  if (q) {
+    rows = rows.filter((r) =>
+      `${r.label} ${r.division || ''} ${r.district || ''} ${r.segment}`.toLowerCase().includes(q)
+    );
+  }
+
   head.innerHTML = `
     <tr>
       <th class="px-4 py-3.5">${firstColTitle}</th>
       <th class="px-4 py-3.5">Segment</th>
+      <th class="px-4 py-3.5 text-center">Files</th>
+      <th class="px-4 py-3.5 text-center">Paid Cust</th>
       <th class="px-4 py-3.5 text-right">Today Target</th>
       <th class="px-4 py-3.5 text-right">Today Coll.</th>
-      <th class="px-4 py-3.5 text-right">Today Cust (P/S)</th>
       <th class="px-4 py-3.5 text-right">Month Target</th>
       <th class="px-4 py-3.5 text-right">Month Coll.</th>
       <th class="px-4 py-3.5 text-center">Achv %</th>
       <th class="px-4 py-3.5 text-right">Total Recv.</th>
       <th class="px-4 py-3.5 text-right">Arrear</th>
       <th class="px-4 py-3.5 text-center">Arrear %</th>
-      <th class="px-4 py-3.5 text-center">1+</th>
-      <th class="px-4 py-3.5 text-center">2+</th>
-      <th class="px-4 py-3.5 text-center">3+</th>
+      <th class="px-4 py-3.5 text-center">1+ / 2+ / 3+</th>
+      ${state.activeTab === 'unit' ? '<th class="px-4 py-3.5 text-center">Action</th>' : ''}
     </tr>
   `;
 
@@ -600,27 +620,85 @@ function renderTable(units) {
                 ${r.segment}
               </span>
             </td>
+            <td class="px-4 py-3 text-center font-bold text-slate-800 tabular-nums">${fmtNum(r.totalFiles || 0)}</td>
+            <td class="px-4 py-3 text-center font-bold text-indigo-700 tabular-nums">${fmtNum(r.monthPaidCustomers || 0)}</td>
             <td class="px-4 py-3 text-right tabular-nums">${fmtBDT(r.todayScheduledAmount)}</td>
             <td class="px-4 py-3 text-right font-bold text-indigo-700 tabular-nums">${fmtBDT(r.todayCollectedAmount)}</td>
-            <td class="px-4 py-3 text-right font-semibold tabular-nums">${r.todayPaidCustomers} / ${r.todayScheduledCustomers}</td>
             <td class="px-4 py-3 text-right tabular-nums text-slate-600">${fmtBDT(r.monthTarget)}</td>
             <td class="px-4 py-3 text-right font-bold text-emerald-700 tabular-nums">${fmtBDT(r.monthCollected)}</td>
-            <td class="px-4 py-3 text-center">
-              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${achvBadge(mAchv)}">${mAchv}%</span>
-            </td>
+            <td class="px-4 py-3 text-center"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${achvBadge(mAchv)}">${mAchv}%</span></td>
             <td class="px-4 py-3 text-right tabular-nums text-slate-600">${fmtBDT(recv)}</td>
             <td class="px-4 py-3 text-right font-semibold text-orange-700 tabular-nums">${fmtBDT(arr)}</td>
-            <td class="px-4 py-3 text-center">
-              <span class="rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-extrabold text-orange-800">${arrPct}%</span>
+            <td class="px-4 py-3 text-center"><span class="rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-extrabold text-orange-800">${arrPct}%</span></td>
+            <td class="px-4 py-3 text-center tabular-nums whitespace-nowrap">
+              <span class="rounded bg-amber-100 px-1.5 py-0.5 font-bold text-amber-800">${r.overdue1Plus}</span>
+              <span class="rounded bg-orange-100 px-1.5 py-0.5 font-bold text-orange-800">${r.overdue2Plus}</span>
+              <span class="rounded bg-rose-600 px-1.5 py-0.5 font-bold text-white">${r.overdue3Plus}</span>
             </td>
-            <td class="px-4 py-3 text-center"><span class="rounded bg-amber-100 px-2 py-0.5 font-bold text-amber-800 tabular-nums">${r.overdue1Plus}</span></td>
-            <td class="px-4 py-3 text-center"><span class="rounded bg-orange-100 px-2 py-0.5 font-bold text-orange-800 tabular-nums">${r.overdue2Plus}</span></td>
-            <td class="px-4 py-3 text-center"><span class="rounded bg-rose-600 px-2 py-0.5 font-bold text-white tabular-nums">${r.overdue3Plus}</span></td>
+            ${
+              state.activeTab === 'unit'
+                ? `<td class="px-4 py-3 text-center"><button type="button" data-unit-details="${r.label}" class="unit-details-btn rounded-lg bg-indigo-100 px-2.5 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-200 transition">Details</button></td>`
+                : ''
+            }
           </tr>
         `;
         })
         .join('')
     : `<tr><td colspan="14" class="px-4 py-6 text-center text-slate-400">No records match the selected filters.</td></tr>`;
+
+  document.querySelectorAll('.unit-details-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.custUnitPin = btn.dataset.unitDetails;
+      document.getElementById('custSearchInput').value = state.custUnitPin;
+      state.custSearch = state.custUnitPin;
+      renderCustomerDetails();
+      document.getElementById('customerDetailsSection').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+}
+
+function renderCustomerDetails() {
+  const list = state.data?.customerPayments || [];
+  const q = state.custSearch.trim().toLowerCase();
+
+  const filtered = list.filter((p) => {
+    if (state.segment !== 'All' && p.segment !== state.segment) return false;
+    if (state.division.length && !state.division.includes(p.division)) return false;
+    if (state.area.length && !state.area.includes(p.area)) return false;
+    if (state.unit.length && !state.unit.includes(p.unit)) return false;
+    if (state.custType !== 'All' && p.type !== state.custType) return false;
+    if (state.custDate !== 'All' && p.date !== state.custDate) return false;
+    if (q && !`${p.customerName} ${p.orderNo} ${p.unit} ${p.division} ${p.area}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const totalPaid = filtered.reduce((acc, p) => acc + (p.totalAmount || 0), 0);
+  document.getElementById('custDetailsCount').textContent = fmtNum(filtered.length);
+  document.getElementById('custDetailsTotal').textContent = fmtBDT(totalPaid);
+
+  const body = document.getElementById('custDetailsBody');
+  const shown = filtered.slice(0, 300);
+  body.innerHTML = shown.length
+    ? shown
+        .map(
+          (p, idx) => `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-cyan-50/20'} hover:bg-cyan-50/60 transition">
+          <td class="px-4 py-2.5 font-semibold text-slate-900 whitespace-nowrap">${p.date}</td>
+          <td class="px-4 py-2.5 font-mono font-semibold text-indigo-700">${p.orderNo}</td>
+          <td class="px-4 py-2.5 font-bold text-slate-900">${p.customerName}</td>
+          <td class="px-4 py-2.5 font-semibold text-slate-800">${p.unit}</td>
+          <td class="px-4 py-2.5 text-slate-500">${p.division} &bull; ${p.area}</td>
+          <td class="px-4 py-2.5"><span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${typeBadge(p.type)}">${p.type}</span></td>
+          <td class="px-4 py-2.5 text-right tabular-nums text-blue-700">${fmtBDT(p.currentAmount)}</td>
+          <td class="px-4 py-2.5 text-right tabular-nums text-orange-700">${fmtBDT(p.arrearAmount)}</td>
+          <td class="px-4 py-2.5 text-right tabular-nums text-cyan-700">${fmtBDT(p.advanceAmount)}</td>
+          <td class="px-4 py-2.5 text-right tabular-nums text-slate-500">${fmtBDT(p.penalty)}</td>
+          <td class="px-4 py-2.5 text-right font-extrabold text-emerald-700 tabular-nums">${fmtBDT(p.totalAmount)}</td>
+        </tr>
+      `
+        )
+        .join('')
+    : `<tr><td colspan="11" class="px-4 py-6 text-center text-slate-400">No customer payments match your filter.</td></tr>`;
 }
 
 function updateActiveButtons() {
@@ -645,27 +723,23 @@ function renderAll() {
   renderCharts();
   renderInsights(units);
   renderTable(units);
+  renderCustomerDetails();
 }
 
 function exportCSV() {
   const units = getFilteredUnits();
   const headers = [
-    'Segment', 'Division', 'District', 'Area', 'Unit',
-    'TodayScheduledAmount', 'TodayCollectedAmount',
-    'TodayScheduledCustomers', 'TodayPaidCustomers',
-    'YesterdayScheduledCustomers', 'YesterdayPaidCustomers',
-    'MonthTarget', 'MonthCollected', 'MonthAchvPct',
-    'Overdue1Plus', 'Overdue2Plus', 'Overdue3Plus',
+    'Segment', 'Division', 'District', 'Area', 'Unit', 'TotalFiles', 'MonthPaidCustomers',
+    'TodayScheduledAmount', 'TodayCollectedAmount', 'MonthTarget', 'MonthCollected',
+    'TotalReceivable', 'ArrearDue', 'Overdue1Plus', 'Overdue2Plus', 'Overdue3Plus',
   ];
   const lines = [headers.join(',')];
   units.forEach((u) => {
     lines.push([
       `"${u.segment}"`, `"${u.division}"`, `"${u.district}"`, `"${u.area}"`, `"${u.unit}"`,
-      u.todayScheduledAmount, u.todayCollectedAmount,
-      u.todayScheduledCustomers, u.todayPaidCustomers,
-      u.yesterdayScheduledCustomers, u.yesterdayPaidCustomers,
-      u.monthTarget, u.monthCollected, pct(u.monthCollected, u.monthTarget),
-      u.overdue1Plus, u.overdue2Plus, u.overdue3Plus,
+      u.totalFiles || 0, u.monthPaidCustomers || 0,
+      u.todayScheduledAmount, u.todayCollectedAmount, u.monthTarget, u.monthCollected,
+      u.totalReceivable || 0, u.arrearDue || 0, u.overdue1Plus, u.overdue2Plus, u.overdue3Plus,
     ].join(','));
   });
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -677,11 +751,29 @@ function exportCSV() {
   URL.revokeObjectURL(url);
 }
 
+// Multi-select dropdown toggle & outside-click close
+document.querySelectorAll('[data-multi]').forEach((wrap) => {
+  const btn = wrap.querySelector('.multi-btn');
+  const dd = wrap.querySelector('.multi-dropdown');
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.querySelectorAll('.multi-dropdown').forEach((other) => {
+      if (other !== dd) other.classList.add('hidden');
+    });
+    dd.classList.toggle('hidden');
+  });
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-multi]')) {
+    document.querySelectorAll('.multi-dropdown').forEach((dd) => dd.classList.add('hidden'));
+  }
+});
+
 // Event Listeners
 document.querySelectorAll('.segment-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     state.segment = btn.dataset.segment;
-    populateFilterOptions();
+    populateMultiSelects();
     renderAll();
   });
 });
@@ -693,13 +785,9 @@ document.querySelectorAll('.table-tab-btn').forEach((btn) => {
   });
 });
 
-['filterYear', 'filterMonth', 'filterDivision', 'filterDistrict', 'filterArea', 'filterUnit'].forEach((id) => {
+['filterYear', 'filterMonth'].forEach((id) => {
   document.getElementById(id).addEventListener('change', (e) => {
-    const key = id.replace('filter', '').toLowerCase();
-    state[key] = e.target.value;
-    if (['division', 'district', 'area'].includes(key)) {
-      populateFilterOptions();
-    }
+    state[id.replace('filter', '').toLowerCase()] = e.target.value;
     renderAll();
   });
 });
@@ -708,14 +796,43 @@ document.getElementById('resetFiltersBtn').addEventListener('click', () => {
   state.segment = 'All';
   state.year = '2026';
   state.month = '12';
-  state.division = 'All';
-  state.district = 'All';
-  state.area = 'All';
-  state.unit = 'All';
+  state.division = [];
+  state.district = [];
+  state.area = [];
+  state.unit = [];
+  state.tableSearch = '';
   document.getElementById('filterYear').value = '2026';
   document.getElementById('filterMonth').value = '12';
-  populateFilterOptions();
+  document.getElementById('tableSearchInput').value = '';
+  populateMultiSelects();
   renderAll();
+});
+
+document.getElementById('tableSearchInput').addEventListener('input', (e) => {
+  state.tableSearch = e.target.value;
+  renderTable(getFilteredUnits());
+});
+
+document.getElementById('custSearchInput').addEventListener('input', (e) => {
+  state.custSearch = e.target.value;
+  renderCustomerDetails();
+});
+document.getElementById('custTypeFilter').addEventListener('change', (e) => {
+  state.custType = e.target.value;
+  renderCustomerDetails();
+});
+document.getElementById('custDateFilter').addEventListener('change', (e) => {
+  state.custDate = e.target.value;
+  renderCustomerDetails();
+});
+document.getElementById('custResetBtn').addEventListener('click', () => {
+  state.custSearch = '';
+  state.custType = 'All';
+  state.custDate = 'All';
+  document.getElementById('custSearchInput').value = '';
+  document.getElementById('custTypeFilter').value = 'All';
+  document.getElementById('custDateFilter').value = 'All';
+  renderCustomerDetails();
 });
 
 document.getElementById('refreshBtn').addEventListener('click', loadData);
