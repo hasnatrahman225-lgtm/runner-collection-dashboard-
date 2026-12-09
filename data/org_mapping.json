@@ -1,0 +1,890 @@
+{
+  "A1-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-A",
+    "area": "Area-A",
+    "district": "Area-A"
+  },
+  "A1-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-A",
+    "area": "Area-A",
+    "district": "Area-A"
+  },
+  "A1-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-A",
+    "area": "Area-A",
+    "district": "Area-A"
+  },
+  "A2-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-A",
+    "area": "Area-A",
+    "district": "Area-A"
+  },
+  "A2-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-A",
+    "area": "Area-A",
+    "district": "Area-A"
+  },
+  "A2-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-A",
+    "area": "Area-A",
+    "district": "Area-A"
+  },
+  "A2-4": {
+    "segment": "Credit Sales",
+    "division": "Zone-A",
+    "area": "Area-A",
+    "district": "Area-A"
+  },
+  "A2-5": {
+    "segment": "Credit Sales",
+    "division": "Zone-A",
+    "area": "Area-A",
+    "district": "Area-A"
+  },
+  "B1-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-B",
+    "area": "Area-B",
+    "district": "Area-B"
+  },
+  "B1-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-B",
+    "area": "Area-B",
+    "district": "Area-B"
+  },
+  "B1-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-B",
+    "area": "Area-B",
+    "district": "Area-B"
+  },
+  "B1-4": {
+    "segment": "Credit Sales",
+    "division": "Zone-B",
+    "area": "Area-B",
+    "district": "Area-B"
+  },
+  "B2-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-B",
+    "area": "Area-B",
+    "district": "Area-B"
+  },
+  "B2-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-B",
+    "area": "Area-B",
+    "district": "Area-B"
+  },
+  "B2-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-B",
+    "area": "Area-B",
+    "district": "Area-B"
+  },
+  "B3-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-B",
+    "area": "Area-B",
+    "district": "Area-B"
+  },
+  "C1-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-C",
+    "area": "Area-C",
+    "district": "Area-C"
+  },
+  "C1-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-C",
+    "area": "Area-C",
+    "district": "Area-C"
+  },
+  "C1-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-C",
+    "area": "Area-C",
+    "district": "Area-C"
+  },
+  "C1-4": {
+    "segment": "Credit Sales",
+    "division": "Zone-C",
+    "area": "Area-C",
+    "district": "Area-C"
+  },
+  "C2-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-C",
+    "area": "Area-C",
+    "district": "Area-C"
+  },
+  "D1-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-D",
+    "area": "Area-D",
+    "district": "Area-D"
+  },
+  "D1-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-D",
+    "area": "Area-D",
+    "district": "Area-D"
+  },
+  "D1-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-D",
+    "area": "Area-D",
+    "district": "Area-D"
+  },
+  "D1-4": {
+    "segment": "Credit Sales",
+    "division": "Zone-D",
+    "area": "Area-D",
+    "district": "Area-D"
+  },
+  "D2-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-D",
+    "area": "Area-D",
+    "district": "Area-D"
+  },
+  "D2-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-D",
+    "area": "Area-D",
+    "district": "Area-D"
+  },
+  "D2-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-D",
+    "area": "Area-D",
+    "district": "Area-D"
+  },
+  "D3-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-D",
+    "area": "Area-D",
+    "district": "Area-D"
+  },
+  "E1-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-E",
+    "area": "Area-E",
+    "district": "Area-E"
+  },
+  "E1-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-E",
+    "area": "Area-E",
+    "district": "Area-E"
+  },
+  "E1-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-E",
+    "area": "Area-E",
+    "district": "Area-E"
+  },
+  "E1-4": {
+    "segment": "Credit Sales",
+    "division": "Zone-E",
+    "area": "Area-E",
+    "district": "Area-E"
+  },
+  "E1-5": {
+    "segment": "Credit Sales",
+    "division": "Zone-E",
+    "area": "Area-E",
+    "district": "Area-E"
+  },
+  "E2-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-E",
+    "area": "Area-E",
+    "district": "Area-E"
+  },
+  "E2-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-E",
+    "area": "Area-E",
+    "district": "Area-E"
+  },
+  "E2-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-E",
+    "area": "Area-E",
+    "district": "Area-E"
+  },
+  "E2-4": {
+    "segment": "Credit Sales",
+    "division": "Zone-E",
+    "area": "Area-E",
+    "district": "Area-E"
+  },
+  "E3-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-E",
+    "area": "Area-E",
+    "district": "Area-E"
+  },
+  "E3-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-E",
+    "area": "Area-E",
+    "district": "Area-E"
+  },
+  "E3-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-E",
+    "area": "Area-E",
+    "district": "Area-E"
+  },
+  "F1-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-F",
+    "area": "Area-F",
+    "district": "Area-F"
+  },
+  "F1-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-F",
+    "area": "Area-F",
+    "district": "Area-F"
+  },
+  "F1-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-F",
+    "area": "Area-F",
+    "district": "Area-F"
+  },
+  "F2-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-F",
+    "area": "Area-F",
+    "district": "Area-F"
+  },
+  "F2-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-F",
+    "area": "Area-F",
+    "district": "Area-F"
+  },
+  "F2-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-F",
+    "area": "Area-F",
+    "district": "Area-F"
+  },
+  "F3-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-F",
+    "area": "Area-F",
+    "district": "Area-F"
+  },
+  "F3-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-F",
+    "area": "Area-F",
+    "district": "Area-F"
+  },
+  "G1-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-G",
+    "area": "Area-G",
+    "district": "Area-G"
+  },
+  "G2-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-G",
+    "area": "Area-G",
+    "district": "Area-G"
+  },
+  "G2-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-G",
+    "area": "Area-G",
+    "district": "Area-G"
+  },
+  "H1-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-H",
+    "area": "Area-H",
+    "district": "Area-H"
+  },
+  "H1-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-H",
+    "area": "Area-H",
+    "district": "Area-H"
+  },
+  "H1-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-H",
+    "area": "Area-H",
+    "district": "Area-H"
+  },
+  "H2-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-H",
+    "area": "Area-H",
+    "district": "Area-H"
+  },
+  "H2-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-H",
+    "area": "Area-H",
+    "district": "Area-H"
+  },
+  "I1-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-I",
+    "area": "Area-I",
+    "district": "Area-I"
+  },
+  "I1-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-I",
+    "area": "Area-I",
+    "district": "Area-I"
+  },
+  "I1-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-I",
+    "area": "Area-I",
+    "district": "Area-I"
+  },
+  "I1-4": {
+    "segment": "Credit Sales",
+    "division": "Zone-I",
+    "area": "Area-I",
+    "district": "Area-I"
+  },
+  "I1-5": {
+    "segment": "Credit Sales",
+    "division": "Zone-I",
+    "area": "Area-I",
+    "district": "Area-I"
+  },
+  "I1-6": {
+    "segment": "Credit Sales",
+    "division": "Zone-I",
+    "area": "Area-I",
+    "district": "Area-I"
+  },
+  "M1-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-M",
+    "area": "Area-M",
+    "district": "Area-M"
+  },
+  "M1-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-M",
+    "area": "Area-M",
+    "district": "Area-M"
+  },
+  "M1-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-M",
+    "area": "Area-M",
+    "district": "Area-M"
+  },
+  "M2-1": {
+    "segment": "Credit Sales",
+    "division": "Zone-M",
+    "area": "Area-M",
+    "district": "Area-M"
+  },
+  "M2-2": {
+    "segment": "Credit Sales",
+    "division": "Zone-M",
+    "area": "Area-M",
+    "district": "Area-M"
+  },
+  "M2-3": {
+    "segment": "Credit Sales",
+    "division": "Zone-M",
+    "area": "Area-M",
+    "district": "Area-M"
+  },
+  "M3-4": {
+    "segment": "Credit Sales",
+    "division": "Zone-M",
+    "area": "Area-M",
+    "district": "Area-M"
+  },
+  "SA1-1": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA1",
+    "district": "Bogra, Noagaon, Joypurhat"
+  },
+  "SA1-2": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA1",
+    "district": "Bogra, Noagaon, Joypurhat"
+  },
+  "SA1-3": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA1",
+    "district": "Bogra, Noagaon, Joypurhat"
+  },
+  "SA2-1": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA2",
+    "district": "Rajshahi, Chapainawabganj"
+  },
+  "SA2-2": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA2",
+    "district": "Rajshahi, Chapainawabganj"
+  },
+  "SA2-3": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA2",
+    "district": "Rajshahi, Chapainawabganj"
+  },
+  "SA3-1": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA3",
+    "district": "Natore, Pabna"
+  },
+  "SA3-2": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA3",
+    "district": "Natore, Pabna"
+  },
+  "SA3-3": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA3",
+    "district": "Natore, Pabna"
+  },
+  "SA4-1": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA4",
+    "district": "Rangpur, Lalmonirhat, Kurigram"
+  },
+  "SA4-2": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA4",
+    "district": "Rangpur, Lalmonirhat, Kurigram"
+  },
+  "SA4-3": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA4",
+    "district": "Rangpur, Lalmonirhat, Kurigram"
+  },
+  "SA5-1": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA5",
+    "district": "Rangpur, Nilphamari, Gaibandha"
+  },
+  "SA5-2": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA5",
+    "district": "Rangpur, Nilphamari, Gaibandha"
+  },
+  "SA5-3": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA5",
+    "district": "Rangpur, Nilphamari, Gaibandha"
+  },
+  "SA6-1": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA6",
+    "district": "Dinajpur, Thakurgaon, Panchagarh"
+  },
+  "SA6-2": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA6",
+    "district": "Dinajpur, Thakurgaon, Panchagarh"
+  },
+  "SA6-3": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA6",
+    "district": "Dinajpur, Thakurgaon, Panchagarh"
+  },
+  "SA7-1": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA7",
+    "district": "Bogra, Sirajganj"
+  },
+  "SA7-2": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA7",
+    "district": "Bogra, Sirajganj"
+  },
+  "SB1-1": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB1",
+    "district": "Khulna"
+  },
+  "SB1-2": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB1",
+    "district": "Khulna"
+  },
+  "SB1-4": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB1",
+    "district": "Khulna"
+  },
+  "SB2-1": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB2",
+    "district": "Jessore"
+  },
+  "SB2-2": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB2",
+    "district": "Jessore"
+  },
+  "SB2-3": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB2",
+    "district": "Jessore"
+  },
+  "SB3-1": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB3",
+    "district": "Faridpur"
+  },
+  "SB3-2": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB3",
+    "district": "Faridpur"
+  },
+  "SB3-3": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB3",
+    "district": "Faridpur"
+  },
+  "SB3-4": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB3",
+    "district": "Faridpur"
+  },
+  "SB3-5": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB3",
+    "district": "Faridpur"
+  },
+  "SB4-1": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB4",
+    "district": "Khustia"
+  },
+  "SB4-2": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SB4",
+    "district": "Khustia"
+  },
+  "SC1-1": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA6",
+    "district": "Dinajpur, Thakurgaon, Panchagarh"
+  },
+  "SC1-2": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA6",
+    "district": "Dinajpur, Thakurgaon, Panchagarh"
+  },
+  "SCOC1-1": {
+    "segment": "Sales",
+    "division": "DIV-4",
+    "area": "DIV-4",
+    "district": "DIV-4"
+  },
+  "SCOC1-2": {
+    "segment": "Sales",
+    "division": "DIV-4",
+    "area": "DIV-4",
+    "district": "DIV-4"
+  },
+  "SCOC1-3": {
+    "segment": "Sales",
+    "division": "DIV-4",
+    "area": "DIV-4",
+    "district": "DIV-4"
+  },
+  "SCOC1-4": {
+    "segment": "Sales",
+    "division": "SHOD",
+    "area": "Area-SCOC",
+    "district": "Dhaka"
+  },
+  "SCOC2-1": {
+    "segment": "Sales",
+    "division": "DIV-4",
+    "area": "DIV-4",
+    "district": "DIV-4"
+  },
+  "SCOC2-2": {
+    "segment": "Sales",
+    "division": "DIV-4",
+    "area": "DIV-4",
+    "district": "DIV-4"
+  },
+  "SCOC2-3": {
+    "segment": "Sales",
+    "division": "DIV-4",
+    "area": "DIV-4",
+    "district": "DIV-4"
+  },
+  "SCOC3-1": {
+    "segment": "Sales",
+    "division": "DIV-4",
+    "area": "DIV-4",
+    "district": "DIV-4"
+  },
+  "SCOC3-2": {
+    "segment": "Sales",
+    "division": "DIV-4",
+    "area": "DIV-4",
+    "district": "DIV-4"
+  },
+  "SCOC3-3": {
+    "segment": "Sales",
+    "division": "Team Leader (Manager)",
+    "area": "Team Leader (Manager)",
+    "district": "Team Leader (Manager)"
+  },
+  "SD1-1": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SD1",
+    "district": "Chittagong Division"
+  },
+  "SD1-2": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SD1",
+    "district": "Chittagong Division"
+  },
+  "SD1-3": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SD1",
+    "district": "Chittagong Division"
+  },
+  "SD1-4": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SD1",
+    "district": "Chittagong Division"
+  },
+  "SD2-1": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SD2",
+    "district": "Comilla, B. Baria, Chandpur"
+  },
+  "SD2-2": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SD2",
+    "district": "Comilla, B. Baria, Chandpur"
+  },
+  "SD2-3": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SD2",
+    "district": "Comilla, B. Baria, Chandpur"
+  },
+  "SD2-4": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SD2",
+    "district": "Comilla, B. Baria, Chandpur"
+  },
+  "SD3-1": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SD3",
+    "district": "Noakhali, Laxmipur, Feni"
+  },
+  "SD3-2": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SD3",
+    "district": "Noakhali, Laxmipur, Feni"
+  },
+  "SM1-1": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA6",
+    "district": "Dinajpur, Thakurgaon, Panchagarh"
+  },
+  "SM1-2": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA6",
+    "district": "Dinajpur, Thakurgaon, Panchagarh"
+  },
+  "SM1-3": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA6",
+    "district": "Dinajpur, Thakurgaon, Panchagarh"
+  },
+  "SM1-4": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SA6",
+    "district": "Dinajpur, Thakurgaon, Panchagarh"
+  },
+  "SM1-5": {
+    "segment": "Sales",
+    "division": "DIV-4",
+    "area": "Area-M1",
+    "district": "Dhaka"
+  },
+  "SM2-1": {
+    "segment": "Sales",
+    "division": "DIV-3",
+    "area": "DIV-3",
+    "district": "DIV-3"
+  },
+  "SM2-2": {
+    "segment": "Sales",
+    "division": "DIV-3",
+    "area": "DIV-3",
+    "district": "DIV-3"
+  },
+  "SM2-3": {
+    "segment": "Sales",
+    "division": "DIV-3",
+    "area": "DIV-3",
+    "district": "DIV-3"
+  },
+  "SM2-4": {
+    "segment": "Sales",
+    "division": "DIV-3",
+    "area": "DIV-3",
+    "district": "DIV-3"
+  },
+  "SM2-5": {
+    "segment": "Sales",
+    "division": "DIV-3",
+    "area": "DIV-3",
+    "district": "DIV-3"
+  },
+  "SM3-1": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SM3",
+    "district": "Gazipur Sadar & Joydebpur Sadar"
+  },
+  "SM3-2": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SM3",
+    "district": "Gazipur Sadar & Joydebpur Sadar"
+  },
+  "SM3-3": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SM3",
+    "district": "Gazipur Sadar & Joydebpur Sadar"
+  },
+  "SM3-4": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SM3",
+    "district": "Gazipur Sadar & Joydebpur Sadar"
+  },
+  "SM4-1": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SM4",
+    "district": "Dhaka, Munshiganj"
+  },
+  "SM4-2": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SM4",
+    "district": "Dhaka, Munshiganj"
+  },
+  "SM4-3": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SM4",
+    "district": "Dhaka, Munshiganj"
+  },
+  "SM4-4": {
+    "segment": "Sales",
+    "division": "DIV-1",
+    "area": "Area-SM4",
+    "district": "Dhaka, Munshiganj"
+  },
+  "SM5-1": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SM5",
+    "district": "Tongi & Kaligonj"
+  },
+  "SM5-2": {
+    "segment": "Sales",
+    "division": "DIV-2",
+    "area": "Area-SM5",
+    "district": "Tongi & Kaligonj"
+  },
+  "SN1-1": {
+    "segment": "Sales",
+    "division": "DIV-3",
+    "area": "DIV-3",
+    "district": "DIV-3"
+  },
+  "SN1-3": {
+    "segment": "Sales",
+    "division": "DIV-3",
+    "area": "DIV-3",
+    "district": "DIV-3"
+  },
+  "SN1KAM": {
+    "segment": "Sales",
+    "division": "SHOD",
+    "area": "Area-SN1K",
+    "district": "Dhaka"
+  }
+}
