@@ -860,3 +860,5 @@ document.getElementById('refreshBtn').addEventListener('click', loadData);
 document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
 
 loadData();
+// Auto-refresh dashboard view every 5 minutes to pick up 15-min server syncs
+setInterval(loadData, 5 * 60 * 1000);
