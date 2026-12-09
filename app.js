@@ -532,7 +532,7 @@ function renderTable(units) {
           <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-indigo-50/30'} hover:bg-indigo-50/70 transition">
             <td class="px-2 py-1.5 font-bold text-slate-900 whitespace-nowrap">
               ${r.label}
-              ${state.activeTab === 'unit' ? `<span class="block text-[10px] font-normal text-slate-400">${r.division}</span>` : ''}
+              ${state.activeTab === 'unit' ? `<span class="ml-1 text-[10px] font-normal text-slate-400">(${r.division})</span>` : ''}
             </td>
             <td class="px-1.5 py-1.5"><span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold ${r.segment === 'Sales' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}">${r.segment === 'Sales' ? 'S' : 'CR'}</span></td>
             <td class="px-1.5 py-1.5 text-center font-bold tabular-nums"><span ${cellAttr(r.label, 'totalFiles')}>${fmtNum(r.totalFiles || 0)}</span></td>
