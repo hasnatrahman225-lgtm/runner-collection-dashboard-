@@ -282,21 +282,42 @@ function renderKPIs(units) {
   document.getElementById('kpiTodayAdvanceCust').textContent = fmtNum(todayAdv.length);
   document.getElementById('kpiAdvanceTotalCust').textContent = fmtNum(advList.length);
 
-  // Current / Arrear / Advance Recovery Mix (filtered dynamically by units)
+  // Current / Arrear / Advance Recovery Mix (filtered dynamically by units + customerPayments)
   const currColl = sum('monthCurrentCollected');
   const currTarget = sum('currentTarget');
   const arrColl = sum('monthArrearCollected');
   const arrTarget = sum('arrearDue');
+  const todayCurr = sum('todayCurrentCollected');
+  const todayArr = sum('todayArrearCollected');
+
+  const yestStr = state.data.summary.yesterdayDate;
+  const filteredPayments = (state.data.customerPayments || []).filter((p) => {
+    if (state.segment !== 'All' && p.segment !== state.segment) return false;
+    if (state.division.length && !state.division.includes(p.division)) return false;
+    if (state.area.length && !state.area.includes(p.area)) return false;
+    if (state.unit.length && !state.unit.includes(p.unit)) return false;
+    return true;
+  });
+  const yestPayments = filteredPayments.filter((p) => p.date === yestStr);
+  const yestCurr = yestPayments.reduce((acc, p) => acc + (p.currentAmount || 0), 0);
+  const yestArr = yestPayments.reduce((acc, p) => acc + (p.arrearAmount || 0), 0);
+
+  document.getElementById('kpiTodayCardCurr').textContent = fmtBDT(todayCurr);
+  document.getElementById('kpiTodayCardArr').textContent = fmtBDT(todayArr);
+  document.getElementById('kpiYestCardCurr').textContent = fmtBDT(yestCurr);
+  document.getElementById('kpiYestCardArr').textContent = fmtBDT(yestArr);
+  document.getElementById('kpiMonthCardCurr').textContent = fmtBDT(currColl);
+  document.getElementById('kpiMonthCardArr').textContent = fmtBDT(arrColl);
 
   document.getElementById('kpiCurrentColl').textContent = fmtBDT(currColl);
   document.getElementById('kpiCurrentTarget').textContent = fmtBDT(currTarget);
   document.getElementById('currentPctBadge').textContent = `${pct(currColl, currTarget)}%`;
-  document.getElementById('kpiTodayCurrent').textContent = fmtBDT(sum('todayCurrentCollected'));
+  document.getElementById('kpiTodayCurrent').textContent = fmtBDT(todayCurr);
 
   document.getElementById('kpiArrearColl').textContent = fmtBDT(arrColl);
   document.getElementById('kpiArrearTarget').textContent = fmtBDT(arrTarget);
   document.getElementById('arrearPctBadge').textContent = `${pct(arrColl, arrTarget)}%`;
-  document.getElementById('kpiTodayArrear').textContent = fmtBDT(sum('todayArrearCollected'));
+  document.getElementById('kpiTodayArrear').textContent = fmtBDT(todayArr);
 
   document.getElementById('kpiAdvMixTotal').textContent = fmtBDT(totalAdvAmt);
   document.getElementById('kpiAdvMixCust').textContent = fmtNum(advList.length);
