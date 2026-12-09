@@ -15,16 +15,10 @@
       background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 280px);
       color: #0f172a;
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-    .card-hover {
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .card-hover:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 28px -8px rgba(79, 70, 229, 0.14);
-    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card-hover { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -8px rgba(79, 70, 229, 0.14); }
+    .multi-panel { max-height: 240px; overflow-y: auto; }
   </style>
 </head>
 <body class="min-h-screen text-slate-900">
@@ -79,22 +73,26 @@
   </header>
 
   <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-    <!-- National Arrear % Banner -->
+    <!-- National Portfolio, Arrear % & Matured Files Banner -->
     <section class="relative overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-600 via-rose-600 to-pink-600 p-4 text-white shadow-md">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div class="flex items-center gap-3">
           <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 text-lg font-extrabold ring-1 ring-white/30">
             %
           </div>
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-orange-100">National Arrear Percentage (Arrear &divide; Total Receivable)</div>
-            <div class="mt-0.5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-100">
+              National Portfolio &amp; Arrear Summary (Arrear &divide; Total Receivable)
+            </div>
+            <div class="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
+              <span>Total Files: <strong id="natTotalFiles" class="text-base font-extrabold tabular-nums">0</strong></span>
+              <span>Paid Customers (Month): <strong id="natPaidCustomers" class="text-base font-extrabold tabular-nums">0</strong></span>
               <span>Total Receivable: <strong id="natTotalReceivable" class="text-base font-extrabold tabular-nums">৳0</strong></span>
               <span>Total Arrear: <strong id="natTotalArrear" class="text-base font-extrabold tabular-nums">৳0</strong></span>
             </div>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-3 self-start sm:self-center">
+        <div class="flex flex-wrap items-center gap-3 self-start lg:self-center">
           <div class="rounded-xl bg-white/15 px-4 py-2 text-right ring-1 ring-white/25 backdrop-blur">
             <div class="text-[10px] font-bold uppercase tracking-wider text-orange-100">Matured Files</div>
             <div id="natMaturedFiles" class="text-xl font-extrabold text-white tabular-nums">0</div>
@@ -108,11 +106,14 @@
       </div>
     </section>
 
-    <!-- Filter Bar -->
+    <!-- Multi-Filter Bar -->
     <section class="rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm">
-      <div class="mb-3 flex items-center gap-2">
-        <span class="h-2.5 w-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500"></span>
-        <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Dashboard Filters</h2>
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500"></span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Multi-Select Dashboard Filters</h2>
+        </div>
+        <span class="text-[11px] text-slate-500">Select multiple Divisions, Districts, Areas, or Units at once</span>
       </div>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
         <div>
@@ -139,29 +140,38 @@
             <option value="1">January</option>
           </select>
         </div>
-        <div>
-          <label for="filterDivision" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Division / Zone</label>
-          <select id="filterDivision" class="w-full rounded-lg border border-indigo-100 bg-indigo-50/40 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
-            <option value="All">All Divisions</option>
-          </select>
+        <!-- Multi-select dropdown containers -->
+        <div class="relative" data-multi="division">
+          <span class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Division / Zone</span>
+          <button type="button" class="multi-btn flex w-full items-center justify-between rounded-lg border border-indigo-100 bg-indigo-50/40 px-2.5 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-white">
+            <span class="multi-label truncate">All Divisions</span>
+            <span class="ml-1 text-[10px] text-slate-400">&#9662;</span>
+          </button>
+          <div class="multi-dropdown hidden absolute left-0 right-0 z-40 mt-1 rounded-xl border border-indigo-100 bg-white p-2 shadow-xl"></div>
         </div>
-        <div>
-          <label for="filterDistrict" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">District</label>
-          <select id="filterDistrict" class="w-full rounded-lg border border-indigo-100 bg-indigo-50/40 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
-            <option value="All">All Districts</option>
-          </select>
+        <div class="relative" data-multi="district">
+          <span class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">District</span>
+          <button type="button" class="multi-btn flex w-full items-center justify-between rounded-lg border border-indigo-100 bg-indigo-50/40 px-2.5 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-white">
+            <span class="multi-label truncate">All Districts</span>
+            <span class="ml-1 text-[10px] text-slate-400">&#9662;</span>
+          </button>
+          <div class="multi-dropdown hidden absolute left-0 right-0 z-40 mt-1 rounded-xl border border-indigo-100 bg-white p-2 shadow-xl"></div>
         </div>
-        <div>
-          <label for="filterArea" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Area</label>
-          <select id="filterArea" class="w-full rounded-lg border border-indigo-100 bg-indigo-50/40 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
-            <option value="All">All Areas</option>
-          </select>
+        <div class="relative" data-multi="area">
+          <span class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Area</span>
+          <button type="button" class="multi-btn flex w-full items-center justify-between rounded-lg border border-indigo-100 bg-indigo-50/40 px-2.5 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-white">
+            <span class="multi-label truncate">All Areas</span>
+            <span class="ml-1 text-[10px] text-slate-400">&#9662;</span>
+          </button>
+          <div class="multi-dropdown hidden absolute left-0 right-0 z-40 mt-1 rounded-xl border border-indigo-100 bg-white p-2 shadow-xl"></div>
         </div>
-        <div>
-          <label for="filterUnit" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Unit</label>
-          <select id="filterUnit" class="w-full rounded-lg border border-indigo-100 bg-indigo-50/40 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
-            <option value="All">All Units</option>
-          </select>
+        <div class="relative" data-multi="unit">
+          <span class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Unit</span>
+          <button type="button" class="multi-btn flex w-full items-center justify-between rounded-lg border border-indigo-100 bg-indigo-50/40 px-2.5 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-white">
+            <span class="multi-label truncate">All Units</span>
+            <span class="ml-1 text-[10px] text-slate-400">&#9662;</span>
+          </button>
+          <div class="multi-dropdown hidden absolute left-0 right-0 z-40 mt-1 rounded-xl border border-indigo-100 bg-white p-2 shadow-xl"></div>
         </div>
         <div class="flex items-end">
           <button id="resetFiltersBtn" class="w-full rounded-lg bg-gradient-to-r from-slate-700 to-slate-800 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:from-slate-800 hover:to-slate-900 transition">
@@ -171,7 +181,7 @@
       </div>
     </section>
 
-    <!-- Primary KPI Cards (Colorful Accent Cards) -->
+    <!-- Primary KPI Cards -->
     <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
       <!-- Today's Collection & Schedule -->
       <div class="card-hover relative overflow-hidden rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm">
@@ -229,12 +239,14 @@
           <div id="monthProgressBar" class="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all" style="width: 0%"></div>
         </div>
         <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs">
-          <span class="text-slate-500">Last Month Total</span>
-          <span id="kpiLastMonth" class="font-extrabold text-slate-800 tabular-nums">৳0</span>
+          <span class="text-slate-500">Paid Cust. / Last Mo.</span>
+          <span class="font-extrabold text-slate-800 tabular-nums">
+            <span id="kpiMonthPaidCust" class="text-violet-700">0</span> &bull; <span id="kpiLastMonth">৳0</span>
+          </span>
         </div>
       </div>
 
-      <!-- Overdue Files Buckets -->
+      <!-- Overdue Files Buckets & Total Files -->
       <div class="card-hover relative overflow-hidden rounded-2xl border border-rose-100 bg-white p-5 shadow-sm">
         <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600"></div>
         <div class="flex items-center justify-between pt-1">
@@ -256,8 +268,8 @@
           </div>
         </div>
         <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs">
-          <span class="text-slate-500">Total Filtered Units</span>
-          <span id="kpiUnitCount" class="font-extrabold text-rose-700 tabular-nums">0</span>
+          <span class="text-slate-500">Total Files / Units</span>
+          <span class="font-extrabold text-rose-700 tabular-nums"><span id="kpiTotalFiles">0</span> / <span id="kpiUnitCount">0</span></span>
         </div>
       </div>
 
@@ -324,7 +336,6 @@
 
     <!-- Charts Row -->
     <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      <!-- Daily Collection vs Target -->
       <div class="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm lg:col-span-6">
         <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
@@ -340,7 +351,6 @@
         </div>
       </div>
 
-      <!-- Full Year Monthly Trend -->
       <div class="rounded-2xl border border-violet-100 bg-white p-5 shadow-sm lg:col-span-6">
         <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
@@ -359,7 +369,6 @@
 
     <!-- Monitoring Insights Row -->
     <section class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <!-- Top Performing Units -->
       <div class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
         <div class="mb-3 flex items-center justify-between border-b border-emerald-100 pb-3">
           <div>
@@ -371,7 +380,6 @@
         <div id="topUnitsList" class="divide-y divide-slate-100"></div>
       </div>
 
-      <!-- High Risk Overdue Units -->
       <div class="rounded-2xl border border-rose-100 bg-white p-5 shadow-sm">
         <div class="mb-3 flex items-center justify-between border-b border-rose-100 pb-3">
           <div>
@@ -386,17 +394,20 @@
 
     <!-- Granular Breakdown Table -->
     <section class="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm">
-      <div class="flex flex-col gap-3 border-b border-indigo-100 bg-gradient-to-r from-indigo-50 via-violet-50 to-fuchsia-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-col gap-3 border-b border-indigo-100 bg-gradient-to-r from-indigo-50 via-violet-50 to-fuchsia-50 p-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 class="text-base font-extrabold text-indigo-900">Collection, Target &amp; Overdue Breakdown</h2>
-          <p class="text-xs text-indigo-700/80">Switch between Division/Zone, Area, Unit, and Daily Ledger views</p>
+          <h2 class="text-base font-extrabold text-indigo-900">Collection, Target, Files &amp; Arrear Breakdown</h2>
+          <p class="text-xs text-indigo-700/80">Click <strong>Details</strong> on any unit to inspect its customer-wise payments below</p>
         </div>
-        <div class="inline-flex rounded-xl bg-white p-1 shadow-sm ring-1 ring-indigo-100">
-          <button data-tab="division" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Division Wise</button>
-          <button data-tab="area" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Area Wise</button>
-          <button data-tab="unit" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Unit Wise</button>
-          <button data-tab="daily" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Daily Ledger</button>
-          <button data-tab="advance" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Advance Payers</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="tableSearchInput" type="text" placeholder="Search unit / area / division..." class="rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none" />
+          <div class="inline-flex flex-wrap rounded-xl bg-white p-1 shadow-sm ring-1 ring-indigo-100">
+            <button data-tab="division" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Division Wise</button>
+            <button data-tab="area" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Area Wise</button>
+            <button data-tab="unit" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Unit Wise</button>
+            <button data-tab="daily" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Daily Ledger</button>
+            <button data-tab="advance" class="table-tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Advance Payers</button>
+          </div>
         </div>
       </div>
 
@@ -404,6 +415,53 @@
         <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
           <thead id="breakdownHead" class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-[11px] font-bold uppercase tracking-wider text-white"></thead>
           <tbody id="breakdownBody" class="divide-y divide-slate-100 bg-white text-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Customer-Wise Payment Details Section -->
+    <section id="customerDetailsSection" class="overflow-hidden rounded-2xl border border-cyan-100 bg-white shadow-sm">
+      <div class="flex flex-col gap-3 border-b border-cyan-100 bg-gradient-to-r from-cyan-50 via-sky-50 to-indigo-50 p-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-cyan-900">Customer-Wise Payment Details</h2>
+          <p class="text-xs text-cyan-800/80">
+            Showing <strong id="custDetailsCount">0</strong> customer payments &bull; Total: <strong id="custDetailsTotal">৳0</strong>
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="custSearchInput" type="text" placeholder="Search customer, order no, unit..." class="rounded-lg border border-cyan-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-cyan-500 focus:outline-none" />
+          <select id="custTypeFilter" class="rounded-lg border border-cyan-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none">
+            <option value="All">All Types</option>
+            <option value="Current">Current</option>
+            <option value="Arrear">Arrear</option>
+            <option value="Advance">Advance</option>
+            <option value="Mixed">Mixed</option>
+          </select>
+          <select id="custDateFilter" class="rounded-lg border border-cyan-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none">
+            <option value="All">All Dates</option>
+          </select>
+          <button id="custResetBtn" class="rounded-lg bg-cyan-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-cyan-800 transition">Clear</button>
+        </div>
+      </div>
+
+      <div class="max-h-[460px] overflow-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+          <thead class="sticky top-0 bg-gradient-to-r from-cyan-700 via-sky-700 to-indigo-700 text-[11px] font-bold uppercase tracking-wider text-white">
+            <tr>
+              <th class="px-4 py-3">Date</th>
+              <th class="px-4 py-3">Order No</th>
+              <th class="px-4 py-3">Customer Name</th>
+              <th class="px-4 py-3">Unit</th>
+              <th class="px-4 py-3">Division / Area</th>
+              <th class="px-4 py-3">Type</th>
+              <th class="px-4 py-3 text-right">Current</th>
+              <th class="px-4 py-3 text-right">Arrear</th>
+              <th class="px-4 py-3 text-right">Advance</th>
+              <th class="px-4 py-3 text-right">Penalty</th>
+              <th class="px-4 py-3 text-right">Total Paid</th>
+            </tr>
+          </thead>
+          <tbody id="custDetailsBody" class="divide-y divide-slate-100 bg-white text-slate-700"></tbody>
         </table>
       </div>
     </section>
