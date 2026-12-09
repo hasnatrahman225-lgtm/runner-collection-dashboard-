@@ -31,6 +31,7 @@ from bs4 import BeautifulSoup
 
 BASE_URL = "https://rml.singularitybd.co"
 DATA_PATH = Path(__file__).parent / "data" / "dashboard_data.json"
+ORG_MAP_PATH = Path(__file__).parent / "data" / "org_mapping.json"
 BDT_TZ = timezone(timedelta(hours=6))
 
 
@@ -117,24 +118,15 @@ def fetch_organogram_units(session: requests.Session) -> dict[str, dict[str, Any
     return units
 
 
-def resolve_unit_name(raw_unit: str, org_units: dict[str, dict[str, Any]]) -> str:
-    """Map sub-unit codes (e.g. SM1-3, A2-2) to canonical organogram unit names."""
-    u = (raw_unit or "").strip()
-    if not u:
-        return "Unknown"
-    if u in org_units:
-        return u
-    base = u.split("-")[0].strip()
-    if base in org_units:
-        return base
-    # Credit Sales sub-units like A2-2 -> Unit A-2
-    m = re.match(r"^([A-Z]+)(\d+)(?:-\d+)?$", u, re.I)
-    if m:
-        candidate = f"Unit {m.group(1).upper()}-{m.group(2)}"
-        if candidate in org_units:
-            return candidate
-        return candidate
-    return base or u
+def load_org_mapping() -> dict[str, dict[str, str]]:
+    if ORG_MAP_PATH.exists():
+        return json.loads(ORG_MAP_PATH.read_text(encoding="utf-8"))
+    return {}
+
+
+def resolve_unit_name(raw_unit: str, _org_units: dict[str, dict[str, Any]]) -> str:
+    """Keep individual sub-unit codes (e.g. SM1-3, SB3-5, A1-1) intact."""
+    return (raw_unit or "").strip() or "Unknown"
 
 
 def fetch_target_sheet_rows(session: requests.Session) -> list[tuple[Any, ...]]:
@@ -247,19 +239,23 @@ def main() -> None:
             day_results[d_num] = (c_rows, p_rows)
 
     unit_stats: dict[str, dict[str, Any]] = {}
+    static_org = load_org_mapping()
 
     def ensure_unit(zone: str, area: str, unit_name: str) -> dict[str, Any]:
         u_name = resolve_unit_name(unit_name, org_units)
         if u_name not in unit_stats:
+            st = static_org.get(u_name, {})
             org = org_units.get(u_name, {})
-            z = (zone or org.get("zone") or "Unknown").strip()
-            a = (area or org.get("area") or "Unknown").strip()
+            z = (st.get("division") or zone or org.get("zone") or "Unknown").strip()
+            a = (st.get("area") or area or org.get("area") or "Unknown").strip()
+            dist = (st.get("district") or a).strip()
+            seg = st.get("segment") or classify_segment(z, a, u_name)
             unit_stats[u_name] = {
                 "year": now.year,
                 "month": now.month,
-                "segment": classify_segment(z, a, u_name),
+                "segment": seg,
                 "division": z,
-                "district": a,
+                "district": dist,
                 "area": a,
                 "unit": u_name,
                 "subUnits": [],
@@ -346,7 +342,7 @@ def main() -> None:
         })
 
         for r in coll_rows:
-            u = ensure_unit(r.get("zone_name", ""), r.get("area_name", ""), r.get("unit_name", ""))
+            u = ensure_unit(r.get("zone_name", ""), r.get("area_name", ""), r.get("sub_unit_name") or r.get("unit_name", ""))
             amt = parse_bdt(r.get("total_collection") or r.get("collection_amount"))
             u["monthCollected"] += amt
             if d_str == today_str:
@@ -360,7 +356,7 @@ def main() -> None:
                 u["yesterdayScheduledCustomers"] += 1
 
         for r in pend_rows:
-            u = ensure_unit(r.get("zone_name", ""), r.get("area_name", ""), r.get("unit_name", ""))
+            u = ensure_unit(r.get("zone_name", ""), r.get("area_name", ""), r.get("sub_unit_name") or r.get("unit_name", ""))
             amt = parse_bdt(r.get("total_collectable") or r.get("target_total"))
             if d_str == today_str:
                 u["todayScheduledAmount"] += amt
