@@ -1,0 +1,5 @@
+scope_passwords.json
+data/dashboard_data.json
+conversation_backup.jsonl
+__pycache__/
+*.pyc

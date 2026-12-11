@@ -1,0 +1,35 @@
+{
+  "lastUpdated": "2026-12-12T00:23:34.829572+06:00",
+  "scopes": [
+    {
+      "id": "HOD",
+      "slug": "HOD",
+      "file": "data/scopes/HOD.enc.json"
+    },
+    {
+      "id": "DIV-1",
+      "slug": "DIV-1",
+      "file": "data/scopes/DIV-1.enc.json"
+    },
+    {
+      "id": "DIV-2",
+      "slug": "DIV-2",
+      "file": "data/scopes/DIV-2.enc.json"
+    },
+    {
+      "id": "DIV-3",
+      "slug": "DIV-3",
+      "file": "data/scopes/DIV-3.enc.json"
+    },
+    {
+      "id": "DIV-4",
+      "slug": "DIV-4",
+      "file": "data/scopes/DIV-4.enc.json"
+    },
+    {
+      "id": "SHOD",
+      "slug": "SHOD",
+      "file": "data/scopes/SHOD.enc.json"
+    }
+  ]
+}

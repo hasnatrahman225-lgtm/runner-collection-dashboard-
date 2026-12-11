@@ -10,11 +10,17 @@ const WIDGET_LABELS = {
   monthlyChart: 'Yearly Monthly Chart',
   insights: 'Top & Risk Units',
   breakdown: 'Breakdown Table',
+  todaySchedule: "Today's Payment Schedule",
   customerDetails: 'Customer Payment Details',
 };
 
+const AUTH_SESSION_KEY = 'runner_dash_auth_v1';
+
 const state = {
   data: null,
+  authScope: null,
+  authPassword: null,
+  scopesManifest: [],
   segment: 'All',
   year: '2026',
   month: '12',
@@ -24,6 +30,8 @@ const state = {
   unit: [],
   activeTab: 'unit',
   tableSearch: '',
+  schedSearch: '',
+  schedStatus: 'All',
   custSearch: '',
   custType: 'All',
   custDate: 'All',
@@ -71,11 +79,110 @@ const typeBadge = (t) => {
   return 'bg-purple-100 text-purple-800';
 };
 
-async function loadData() {
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function decryptPayload(encObj, password) {
+  const enc = new TextEncoder();
+  const keyMaterial = await window.crypto.subtle.importKey(
+    'raw',
+    enc.encode(password),
+    'PBKDF2',
+    false,
+    ['deriveKey']
+  );
+  const aesKey = await window.crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64ToBytes(encObj.salt), iterations: 100000, hash: 'SHA-256' },
+    keyMaterial,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['decrypt']
+  );
+  const plainBuf = await window.crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: b64ToBytes(encObj.iv) },
+    aesKey,
+    b64ToBytes(encObj.ct)
+  );
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+}
+
+function getRequestedScopeFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  return (params.get('div') || params.get('scope') || '').trim();
+}
+
+async function initAuthAndManifest() {
   try {
-    const res = await fetch('data/dashboard_data.json?t=' + Date.now());
+    const res = await fetch('data/scopes_manifest.json?t=' + Date.now());
+    if (!res.ok) throw new Error('Manifest HTTP ' + res.status);
+    const manifest = await res.json();
+    state.scopesManifest = manifest.scopes || [];
+  } catch (err) {
+    console.warn('Scopes manifest not found, falling back:', err);
+    state.scopesManifest = [];
+  }
+
+  const sel = document.getElementById('loginScopeSelect');
+  if (state.scopesManifest.length) {
+    sel.innerHTML = state.scopesManifest
+      .map((s) => `<option value="${s.id}">${s.id === 'HOD' ? 'HOD (All Divisions)' : s.id}</option>`)
+      .join('');
+  }
+
+  const urlScope = getRequestedScopeFromUrl();
+  if (urlScope) {
+    const match = state.scopesManifest.find((s) => s.id.toLowerCase() === urlScope.toLowerCase());
+    if (match) {
+      sel.value = match.id;
+      sel.disabled = true;
+      document.getElementById('loginScopeSubtitle').textContent = `Division Portal: ${match.id} • Enter Password`;
+    }
+  }
+
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || 'null');
+    if (saved && saved.scope && saved.password) {
+      if (!urlScope || saved.scope.toLowerCase() === urlScope.toLowerCase()) {
+        await unlockScope(saved.scope, saved.password, true);
+        return;
+      }
+    }
+  } catch (e) {}
+}
+
+async function unlockScope(scopeId, password, silent = false) {
+  const errEl = document.getElementById('loginErrorMsg');
+  errEl.classList.add('hidden');
+  const scopeInfo = state.scopesManifest.find((s) => s.id === scopeId);
+  if (!scopeInfo) {
+    if (!silent) {
+      errEl.textContent = 'Invalid division scope selected.';
+      errEl.classList.remove('hidden');
+    }
+    return false;
+  }
+
+  try {
+    const res = await fetch(`${scopeInfo.file}?t=${Date.now()}`);
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    state.data = await res.json();
+    const encObj = await res.json();
+    const decrypted = await decryptPayload(encObj, password);
+
+    state.authScope = scopeId;
+    state.authPassword = password;
+    state.data = decrypted;
+    sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ scope: scopeId, password }));
+
+    document.getElementById('loginGateOverlay').classList.add('hidden');
+    const badge = document.getElementById('activeScopeBadge');
+    badge.textContent = scopeId === 'HOD' ? 'HOD (All)' : scopeId;
+    badge.classList.remove('hidden');
+    document.getElementById('logoutScopeBtn').classList.remove('hidden');
+
     document.getElementById('lastUpdatedText').textContent = new Date(
       state.data.meta.lastUpdated
     ).toLocaleString('en-GB', {
@@ -84,10 +191,20 @@ async function loadData() {
     populateMultiSelects();
     populateCustomerDates();
     renderAll();
+    return true;
   } catch (err) {
-    console.error('Failed to load dashboard_data.json:', err);
-    document.getElementById('dataStatusBadge').textContent = 'Load Error';
+    if (!silent) {
+      errEl.textContent = 'Incorrect password for ' + scopeId + '. Please try again.';
+      errEl.classList.remove('hidden');
+    }
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    return false;
   }
+}
+
+async function loadData() {
+  if (!state.authScope || !state.authPassword) return;
+  await unlockScope(state.authScope, state.authPassword, true);
 }
 
 function getEffectiveUnits() {
@@ -662,6 +779,55 @@ function renderCustomTables() {
   }));
 }
 
+function renderTodaySchedule() {
+  const list = state.data?.todaySchedule || [];
+  const q = state.schedSearch.trim().toLowerCase();
+  const baseFiltered = list.filter((s) => {
+    if (state.segment !== 'All' && s.segment !== state.segment) return false;
+    if (state.division.length && !state.division.includes(s.division)) return false;
+    if (state.area.length && !state.area.includes(s.area)) return false;
+    if (state.unit.length && !state.unit.includes(s.unit)) return false;
+    return true;
+  });
+
+  const paidRows = baseFiltered.filter((s) => s.status === 'Paid');
+  const pendRows = baseFiltered.filter((s) => s.status === 'Pending');
+  const totalAmt = baseFiltered.reduce((acc, s) => acc + (s.scheduledAmount || 0), 0);
+  const paidAmt = paidRows.reduce((acc, s) => acc + (s.paidAmount || 0), 0);
+  const pendAmt = pendRows.reduce((acc, s) => acc + (s.scheduledAmount || 0), 0);
+
+  document.getElementById('schedTotalCount').textContent = fmtNum(baseFiltered.length);
+  document.getElementById('schedTotalAmt').textContent = fmtBDT(totalAmt);
+  document.getElementById('schedPaidCount').textContent = fmtNum(paidRows.length);
+  document.getElementById('schedPaidAmt').textContent = fmtBDT(paidAmt);
+  document.getElementById('schedPendingCount').textContent = fmtNum(pendRows.length);
+  document.getElementById('schedPendingAmt').textContent = fmtBDT(pendAmt);
+
+  const filtered = baseFiltered.filter((s) => {
+    if (state.schedStatus !== 'All' && s.status !== state.schedStatus) return false;
+    if (q && !`${s.customerName} ${s.orderNo} ${s.unit} ${s.division} ${s.area}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const body = document.getElementById('todayScheduleBody');
+  const shown = filtered.slice(0, 400);
+  body.innerHTML = shown.length
+    ? shown.map((s, idx) => `
+      <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-amber-50/25'} hover:bg-amber-50/70">
+        <td class="px-2 py-1.5 font-mono font-semibold text-indigo-700">${s.orderNo}</td>
+        <td class="px-2 py-1.5 font-bold text-slate-900">${s.customerName}</td>
+        <td class="px-2 py-1.5 font-semibold text-slate-800">${s.unit}</td>
+        <td class="px-2 py-1.5 text-slate-500">${s.division} &bull; ${s.area}</td>
+        <td class="px-2 py-1.5">
+          <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${s.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${s.status}</span>
+        </td>
+        <td class="px-2 py-1.5 text-right font-bold text-slate-800 tabular-nums">${fmtBDT(s.scheduledAmount)}</td>
+        <td class="px-2 py-1.5 text-right font-extrabold text-emerald-700 tabular-nums">${fmtBDT(s.paidAmount)}</td>
+      </tr>
+    `).join('')
+    : `<tr><td colspan="7" class="px-3 py-5 text-center text-slate-400">No payment schedules due today for the selected filter.</td></tr>`;
+}
+
 function renderCustomerDetails() {
   const list = state.data?.customerPayments || [];
   const q = state.custSearch.trim().toLowerCase();
@@ -753,6 +919,7 @@ function renderAll() {
   renderInsights(units);
   renderTable(units);
   renderCustomTables();
+  renderTodaySchedule();
   renderCustomerDetails();
 }
 
@@ -868,8 +1035,41 @@ document.getElementById('custResetBtn').addEventListener('click', () => {
   renderCustomerDetails();
 });
 
+document.getElementById('schedSearchInput').addEventListener('input', (e) => {
+  state.schedSearch = e.target.value;
+  renderTodaySchedule();
+});
+document.getElementById('schedStatusFilter').addEventListener('change', (e) => {
+  state.schedStatus = e.target.value;
+  renderTodaySchedule();
+});
+
+document.getElementById('loginGateForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const scopeId = document.getElementById('loginScopeSelect').value;
+  const pwd = document.getElementById('loginPasswordInput').value;
+  const btn = document.getElementById('loginUnlockBtn');
+  btn.disabled = true;
+  btn.textContent = 'Decrypting...';
+  await unlockScope(scopeId, pwd, false);
+  btn.disabled = false;
+  btn.textContent = 'Unlock Dashboard';
+});
+
+document.getElementById('logoutScopeBtn').addEventListener('click', () => {
+  sessionStorage.removeItem(AUTH_SESSION_KEY);
+  state.authScope = null;
+  state.authPassword = null;
+  state.data = null;
+  document.getElementById('loginPasswordInput').value = '';
+  document.getElementById('loginErrorMsg').classList.add('hidden');
+  document.getElementById('activeScopeBadge').classList.add('hidden');
+  document.getElementById('logoutScopeBtn').classList.add('hidden');
+  document.getElementById('loginGateOverlay').classList.remove('hidden');
+});
+
 document.getElementById('refreshBtn').addEventListener('click', loadData);
 document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
 
-loadData();
+initAuthAndManifest();
 setInterval(loadData, 5 * 60 * 1000);

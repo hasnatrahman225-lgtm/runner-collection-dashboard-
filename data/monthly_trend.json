@@ -1,0 +1,110 @@
+[
+  {
+    "year": 2026,
+    "month": 1,
+    "label": "Jan",
+    "salesTarget": 120000000,
+    "salesCollected": 114200000,
+    "creditTarget": 165000000,
+    "creditCollected": 152800000
+  },
+  {
+    "year": 2026,
+    "month": 2,
+    "label": "Feb",
+    "salesTarget": 115000000,
+    "salesCollected": 109500000,
+    "creditTarget": 160000000,
+    "creditCollected": 148900000
+  },
+  {
+    "year": 2026,
+    "month": 3,
+    "label": "Mar",
+    "salesTarget": 125000000,
+    "salesCollected": 121400000,
+    "creditTarget": 172000000,
+    "creditCollected": 161300000
+  },
+  {
+    "year": 2026,
+    "month": 4,
+    "label": "Apr",
+    "salesTarget": 118000000,
+    "salesCollected": 112000000,
+    "creditTarget": 168000000,
+    "creditCollected": 154200000
+  },
+  {
+    "year": 2026,
+    "month": 5,
+    "label": "May",
+    "salesTarget": 122000000,
+    "salesCollected": 118600000,
+    "creditTarget": 170000000,
+    "creditCollected": 159400000
+  },
+  {
+    "year": 2026,
+    "month": 6,
+    "label": "Jun",
+    "salesTarget": 130000000,
+    "salesCollected": 124900000,
+    "creditTarget": 178000000,
+    "creditCollected": 166800000
+  },
+  {
+    "year": 2026,
+    "month": 7,
+    "label": "Jul",
+    "salesTarget": 120000000,
+    "salesCollected": 113800000,
+    "creditTarget": 165000000,
+    "creditCollected": 151000000
+  },
+  {
+    "year": 2026,
+    "month": 8,
+    "label": "Aug",
+    "salesTarget": 124000000,
+    "salesCollected": 119200000,
+    "creditTarget": 170000000,
+    "creditCollected": 158700000
+  },
+  {
+    "year": 2026,
+    "month": 9,
+    "label": "Sep",
+    "salesTarget": 126000000,
+    "salesCollected": 120500000,
+    "creditTarget": 174000000,
+    "creditCollected": 162100000
+  },
+  {
+    "year": 2026,
+    "month": 10,
+    "label": "Oct",
+    "salesTarget": 128000000,
+    "salesCollected": 123100000,
+    "creditTarget": 176000000,
+    "creditCollected": 164500000
+  },
+  {
+    "year": 2026,
+    "month": 11,
+    "label": "Nov",
+    "salesTarget": 132000000,
+    "salesCollected": 126406585,
+    "creditTarget": 180000000,
+    "creditCollected": 164800000
+  },
+  {
+    "year": 2026,
+    "month": 12,
+    "label": "Dec",
+    "salesTarget": 135000000,
+    "salesCollected": 21420504,
+    "creditTarget": 175000000,
+    "creditCollected": 27150000
+  }
+]

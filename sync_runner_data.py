@@ -14,11 +14,13 @@ and exports unit-level, daily-level, and customer-level payment details.
 
 from __future__ import annotations
 
+import base64
 import calendar
 import io
 import json
 import os
 import re
+import secrets
 import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -29,11 +31,133 @@ from typing import Any
 import openpyxl
 import requests
 from bs4 import BeautifulSoup
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 BASE_URL = "https://rml.singularitybd.co"
 DATA_PATH = Path(__file__).parent / "data" / "dashboard_data.json"
+MONTHLY_TREND_PATH = Path(__file__).parent / "data" / "monthly_trend.json"
+SCOPES_DIR = Path(__file__).parent / "data" / "scopes"
+SCOPES_MANIFEST_PATH = Path(__file__).parent / "data" / "scopes_manifest.json"
+LOCAL_PASSWORDS_PATH = Path(__file__).parent / "scope_passwords.json"
 ORG_MAP_PATH = Path(__file__).parent / "data" / "org_mapping.json"
 BDT_TZ = timezone(timedelta(hours=6))
+
+
+def encrypt_payload(payload: dict[str, Any], password: str) -> dict[str, Any]:
+    """Encrypt JSON payload using PBKDF2-HMAC-SHA256 + AES-256-GCM (WebCrypto compatible)."""
+    salt = secrets.token_bytes(16)
+    iv = secrets.token_bytes(12)
+    kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=100_000)
+    key = kdf.derive(password.encode("utf-8"))
+    raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    ct = AESGCM(key).encrypt(iv, raw, None)
+    return {
+        "v": 1,
+        "salt": base64.b64encode(salt).decode("ascii"),
+        "iv": base64.b64encode(iv).decode("ascii"),
+        "ct": base64.b64encode(ct).decode("ascii"),
+    }
+
+
+def load_scope_passwords() -> dict[str, str]:
+    raw_env = os.environ.get("SCOPE_PASSWORDS_JSON", "").strip()
+    if raw_env:
+        return json.loads(raw_env)
+    if LOCAL_PASSWORDS_PATH.exists():
+        return json.loads(LOCAL_PASSWORDS_PATH.read_text(encoding="utf-8"))
+    return {}
+
+
+def build_scoped_payload(full_data: dict[str, Any], scope_name: str) -> dict[str, Any]:
+    """Build an isolated data payload for HOD (All) or a specific Division/Zone."""
+    if scope_name == "HOD":
+        scoped = dict(full_data)
+        scoped["meta"] = {**full_data["meta"], "scope": "HOD"}
+        return scoped
+
+    s_units = [u for u in full_data["units"] if u["division"] == scope_name]
+    s_cust = [p for p in full_data["customerPayments"] if p["division"] == scope_name]
+    s_adv = [a for a in full_data["advancePayments"] if a["division"] == scope_name]
+    s_sched = [s for s in full_data.get("todaySchedule", []) if s["division"] == scope_name]
+
+    # Recompute dailyTrend strictly from this division's payments
+    by_day: dict[str, dict[str, Any]] = defaultdict(lambda: {
+        "collectedAmount": 0.0, "currentCollected": 0.0, "arrearCollected": 0.0,
+        "advanceCollected": 0.0, "paidCustomers": 0,
+    })
+    for p in s_cust:
+        d = by_day[p["date"]]
+        d["collectedAmount"] += p.get("totalAmount", 0)
+        d["currentCollected"] += p.get("currentAmount", 0)
+        d["arrearCollected"] += p.get("arrearAmount", 0)
+        d["advanceCollected"] += p.get("advanceAmount", 0)
+        d["paidCustomers"] += 1
+
+    s_daily = []
+    for dt_row in full_data["dailyTrend"]:
+        d_str = dt_row["date"]
+        d = by_day[d_str]
+        s_daily.append({
+            "date": d_str,
+            "scheduledAmount": round(d["collectedAmount"], 2),
+            "collectedAmount": round(d["collectedAmount"], 2),
+            "currentCollected": round(d["currentCollected"], 2),
+            "arrearCollected": round(d["arrearCollected"], 2),
+            "advanceCollected": round(d["advanceCollected"], 2),
+            "scheduledCustomers": d["paidCustomers"],
+            "paidCustomers": d["paidCustomers"],
+        })
+
+    today_coll = round(sum(u["todayCollectedAmount"] for u in s_units), 2)
+    today_sched = round(sum(u["todayScheduledAmount"] for u in s_units), 2)
+    today_paid = sum(u["todayPaidCustomers"] for u in s_units)
+    today_sched_c = sum(u["todayScheduledCustomers"] for u in s_units)
+    yest_coll = round(sum(u["yesterdayCollectedAmount"] for u in s_units), 2)
+    yest_paid = sum(u["yesterdayPaidCustomers"] for u in s_units)
+    yest_sched_c = sum(u["yesterdayScheduledCustomers"] for u in s_units)
+    month_tgt = round(sum(u["monthTarget"] for u in s_units), 2)
+    month_coll = round(sum(u["monthCollected"] for u in s_units), 2)
+
+    return {
+        "meta": {**full_data["meta"], "scope": scope_name},
+        "summary": {
+            "todayDate": full_data["summary"]["todayDate"],
+            "yesterdayDate": full_data["summary"]["yesterdayDate"],
+            "todayCollectionAmount": today_coll,
+            "todayDashboardCardAmount": today_coll,
+            "todayCollectableRemaining": round(max(0.0, today_sched - today_coll), 2),
+            "todayScheduledAmount": today_sched,
+            "todayScheduledCustomers": today_sched_c,
+            "todayPaidCustomers": today_paid,
+            "todayPendingCustomers": max(0, today_sched_c - today_paid),
+            "yesterdayScheduledAmount": yest_coll,
+            "yesterdayCollectedAmount": yest_coll,
+            "yesterdayDashboardCardAmount": yest_coll,
+            "yesterdayScheduledCustomers": yest_sched_c,
+            "yesterdayPaidCustomers": yest_paid,
+            "thisMonthCollection": month_coll,
+            "lastMonthCollection": 0.0,
+            "monthlyTarget": month_tgt,
+        },
+        "monthlyTrend": full_data.get("monthlyTrend", []),
+        "recoveryMix": {
+            "monthCurrentCollected": round(sum(u["monthCurrentCollected"] for u in s_units), 2),
+            "monthCurrentTarget": round(sum(u["currentTarget"] for u in s_units), 2),
+            "monthArrearCollected": round(sum(u["monthArrearCollected"] for u in s_units), 2),
+            "monthArrearTarget": round(sum(u["arrearDue"] for u in s_units), 2),
+            "monthAdvanceCollected": round(sum(u["monthAdvanceCollected"] for u in s_units), 2),
+            "todayCurrentCollected": round(sum(u["todayCurrentCollected"] for u in s_units), 2),
+            "todayArrearCollected": round(sum(u["todayArrearCollected"] for u in s_units), 2),
+            "todayAdvanceCollected": round(sum(u["todayAdvanceCollected"] for u in s_units), 2),
+        },
+        "todaySchedule": s_sched,
+        "advancePayments": s_adv,
+        "customerPayments": s_cust,
+        "dailyTrend": s_daily,
+        "units": s_units,
+    }
 
 
 def parse_bdt(text: Any) -> float:
@@ -207,7 +331,19 @@ def main() -> None:
     if not emp_id or not password:
         raise SystemExit("Set RUNNER_EMPLOYEE_ID and RUNNER_PASSWORD environment variables first.")
 
-    existing = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    if DATA_PATH.exists():
+        existing = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+        if "monthlyTrend" in existing and not MONTHLY_TREND_PATH.exists():
+            MONTHLY_TREND_PATH.write_text(json.dumps(existing["monthlyTrend"], indent=2), encoding="utf-8")
+    else:
+        monthly_trend = json.loads(MONTHLY_TREND_PATH.read_text(encoding="utf-8")) if MONTHLY_TREND_PATH.exists() else []
+        existing = {
+            "meta": {
+                "source": f"{BASE_URL}/administrative/dashboard",
+                "currency": "BDT",
+            },
+            "monthlyTrend": monthly_trend,
+        }
     now = datetime.now(BDT_TZ)
     today_str = now.strftime("%Y-%m-%d")
     yesterday_str = (now - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -340,6 +476,7 @@ def main() -> None:
     daily_trend: list[dict[str, Any]] = []
     customer_payments: list[dict[str, Any]] = []
     advance_payments: list[dict[str, Any]] = []
+    today_schedule: list[dict[str, Any]] = []
 
     today_coll_total = 0.0
     today_pend_total = 0.0
@@ -422,6 +559,17 @@ def main() -> None:
                 u["todayCurrentCollected"] += p_curr
                 u["todayArrearCollected"] += p_arr
                 u["todayAdvanceCollected"] += p_adv
+                today_schedule.append({
+                    "orderNo": ord_no,
+                    "customerName": cust_name,
+                    "unit": u["unit"],
+                    "area": u["area"],
+                    "division": u["division"],
+                    "segment": u["segment"],
+                    "scheduledAmount": round(tot_amt, 2),
+                    "paidAmount": round(tot_amt, 2),
+                    "status": "Paid",
+                })
             elif d_str == yesterday_str:
                 u["yesterdayCollectedAmount"] += tot_amt
                 u["yesterdayPaidCustomers"] += 1
@@ -463,6 +611,19 @@ def main() -> None:
             if d_str == today_str:
                 u["todayScheduledAmount"] += amt
                 u["todayScheduledCustomers"] += 1
+                ord_no = str(r.get("order_no") or "").strip()
+                cust_name = str(r.get("customer_name") or "Customer").split(",")[0].strip()
+                today_schedule.append({
+                    "orderNo": ord_no,
+                    "customerName": cust_name,
+                    "unit": u["unit"],
+                    "area": u["area"],
+                    "division": u["division"],
+                    "segment": u["segment"],
+                    "scheduledAmount": round(amt, 2),
+                    "paidAmount": 0.0,
+                    "status": "Pending",
+                })
             elif d_str == yesterday_str:
                 u["yesterdayScheduledCustomers"] += 1
 
@@ -548,15 +709,43 @@ def main() -> None:
         "todayArrearCollected": round(sum(u["todayArrearCollected"] for u in final_units), 2),
         "todayAdvanceCollected": round(sum(u["todayAdvanceCollected"] for u in final_units), 2),
     }
+    today_schedule.sort(key=lambda x: (0 if x["status"] == "Pending" else 1, -x["scheduledAmount"]))
+    existing["todaySchedule"] = today_schedule
     existing["advancePayments"] = advance_payments
     existing["customerPayments"] = customer_payments
     existing["dailyTrend"] = daily_trend
     existing["units"] = final_units
 
     DATA_PATH.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+
+    # Generate AES-256-GCM encrypted files per scope (HOD + each Division/Zone)
+    scope_passwords = load_scope_passwords()
+    if scope_passwords:
+        SCOPES_DIR.mkdir(parents=True, exist_ok=True)
+        manifest_scopes = []
+        for scope_name, pwd in scope_passwords.items():
+            if not pwd:
+                continue
+            slug = re.sub(r"[^a-zA-Z0-9_-]", "_", scope_name)
+            scoped_payload = build_scoped_payload(existing, scope_name)
+            enc = encrypt_payload(scoped_payload, pwd)
+            enc_path = SCOPES_DIR / f"{slug}.enc.json"
+            enc_path.write_text(json.dumps(enc, separators=(",", ":")), encoding="utf-8")
+            manifest_scopes.append({
+                "id": scope_name,
+                "slug": slug,
+                "file": f"data/scopes/{slug}.enc.json",
+            })
+        SCOPES_MANIFEST_PATH.write_text(
+            json.dumps({"lastUpdated": now.isoformat(), "scopes": manifest_scopes}, indent=2),
+            encoding="utf-8",
+        )
+        print(f"Encrypted {len(manifest_scopes)} scope files into {SCOPES_DIR}")
+
     print(
         f"Synced {len(target_rows)} files, {len(final_units)} units, "
-        f"{len(customer_payments)} customer payments, {len(advance_payments)} advance payments"
+        f"{len(customer_payments)} customer payments, {len(advance_payments)} advance payments, "
+        f"{len(today_schedule)} today schedule rows"
     )
 
 
