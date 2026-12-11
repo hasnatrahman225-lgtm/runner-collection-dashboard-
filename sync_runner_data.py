@@ -129,19 +129,39 @@ def resolve_unit_name(raw_unit: str, _org_units: dict[str, dict[str, Any]]) -> s
     return (raw_unit or "").strip() or "Unknown"
 
 
-def fetch_target_sheet_rows(session: requests.Session) -> list[tuple[Any, ...]]:
+def parse_excel_date(val: Any) -> datetime | None:
+    if val is None:
+        return None
+    if isinstance(val, datetime):
+        return val
+    s = str(val).strip()
+    if not s:
+        return None
+    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%Y/%m/%d", "%m/%d/%Y"):
+        try:
+            return datetime.strptime(s[:10], fmt)
+        except ValueError:
+            continue
+    return None
+
+
+def fetch_target_sheet_rows(session: requests.Session) -> tuple[list[str], list[tuple[Any, ...]]]:
     try:
         resp = session.get(f"{BASE_URL}/administrative/target/download", timeout=90)
         resp.raise_for_status()
         wb = openpyxl.load_workbook(io.BytesIO(resp.content), read_only=True)
         ws = wb.active
-        return list(ws.iter_rows(values_only=True))[1:]
+        all_rows = list(ws.iter_rows(values_only=True))
+        headers = [str(c or "").strip() for c in all_rows[0]] if all_rows else []
+        return headers, all_rows[1:]
     except Exception:
         local_files = sorted(Path(__file__).parent.glob("*target_sheet.xlsx"), reverse=True)
         if local_files:
             wb = openpyxl.load_workbook(local_files[0], read_only=True)
             ws = wb.active
-            return list(ws.iter_rows(values_only=True))[1:]
+            all_rows = list(ws.iter_rows(values_only=True))
+            headers = [str(c or "").strip() for c in all_rows[0]] if all_rows else []
+            return headers, all_rows[1:]
         raise
 
 
@@ -197,7 +217,7 @@ def main() -> None:
         csrf = login_and_get_csrf(session, emp_id, password)
         dash_kpis = fetch_dashboard_kpis(session)
         org_units = fetch_organogram_units(session)
-        target_rows = fetch_target_sheet_rows(session)
+        target_headers, target_rows = fetch_target_sheet_rows(session)
         cookies = session.cookies
 
     days_in_month = calendar.monthrange(now.year, now.month)[1]
@@ -273,17 +293,27 @@ def main() -> None:
         ensure_unit(info["zone"], info["area"], u_name)
 
     # 1. Process all 4,269+ rows from Target Sheet Excel & build order_targets lookup
+    col_idx = {h.lower(): i for i, h in enumerate(target_headers)}
+    idx_order = col_idx.get("order no", 0)
+    idx_arr = col_idx.get("arrear target", 2)
+    idx_curr = col_idx.get("current target", 3)
+    idx_recv = col_idx.get("market receivable", 4)
+    idx_tot = col_idx.get("total target", 5)
+    idx_unit = col_idx.get("unit name", 6)
+    idx_last_emi = col_idx.get("last emi date", 9)
+    today_date = now.date()
+
     order_remaining_targets: dict[str, dict[str, float]] = {}
     for row in target_rows:
-        if len(row) < 9:
+        if len(row) <= max(idx_order, idx_arr, idx_curr, idx_recv, idx_tot, idx_unit):
             continue
-        ord_no = str(row[0] or "").strip()
-        arr_t = float(row[2] or 0)
-        curr_t = float(row[3] or 0)
-        recv = float(row[5] or 0)
-        tot_t = float(row[6] or 0)
-        raw_unit = str(row[7] or "")
-        last_emi = str(row[8] or "")[:10]
+        ord_no = str(row[idx_order] or "").strip()
+        arr_t = parse_bdt(row[idx_arr])
+        curr_t = parse_bdt(row[idx_curr])
+        recv = parse_bdt(row[idx_recv])
+        tot_t = parse_bdt(row[idx_tot])
+        raw_unit = str(row[idx_unit] or "")
+        last_emi_dt = parse_excel_date(row[idx_last_emi]) if idx_last_emi < len(row) else None
 
         if ord_no:
             order_remaining_targets[ord_no] = {"arrear": arr_t, "current": curr_t}
@@ -302,7 +332,7 @@ def main() -> None:
         if curr_t > 0 and arr_t >= 3 * curr_t:
             u["overdue3Plus"] += 1
 
-        if last_emi and last_emi < today_str and (arr_t > 0 or recv > 0):
+        if last_emi_dt and last_emi_dt.date() < today_date and (arr_t > 0 or recv > 0):
             u["maturedFiles"] += 1
             u["maturedArrear"] += arr_t if arr_t > 0 else recv
 

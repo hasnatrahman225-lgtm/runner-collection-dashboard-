@@ -237,8 +237,8 @@ function renderKPIs(units) {
       monthTarget = state.segment === 'Sales' ? mObj.salesTarget : state.segment === 'Credit Sales' ? mObj.creditTarget : mObj.salesTarget + mObj.creditTarget;
     }
   } else if (isUnfilteredAll) {
-    monthCollected = state.data.summary.thisMonthCollection || monthCollected;
-    monthTarget = state.data.summary.monthlyTarget;
+    monthCollected = sum('monthCollected');
+    monthTarget = sum('monthTarget');
   }
 
   const mPct = pct(monthCollected, monthTarget);
