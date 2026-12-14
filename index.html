@@ -25,37 +25,17 @@
   </style>
 </head>
 <body class="min-h-screen text-slate-900">
-  <!-- Division / HOD Encrypted Login Gate -->
+  <!-- Division / HOD Access Notice (hidden automatically when opened with a valid division link) -->
   <div id="loginGateOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-indigo-900 via-violet-900 to-slate-900 p-4">
-    <div class="w-full max-w-md rounded-2xl border border-white/15 bg-white p-6 shadow-2xl">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-fuchsia-600 text-white font-extrabold text-lg shadow">
-          R
-        </div>
-        <div>
-          <h2 class="text-base font-extrabold text-slate-900">Runner Collection Dashboard</h2>
-          <p id="loginScopeSubtitle" class="text-xs text-slate-500">Encrypted Division Access &bull; Enter Password</p>
-        </div>
+    <div class="w-full max-w-md rounded-2xl border border-white/15 bg-white p-6 shadow-2xl text-center">
+      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-fuchsia-600 text-white font-extrabold text-xl shadow">
+        R
       </div>
-
-      <form id="loginGateForm" class="space-y-3.5">
-        <div>
-          <label for="loginScopeSelect" class="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">Division / Access Scope</label>
-          <select id="loginScopeSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
-            <option value="HOD">HOD (All Divisions)</option>
-          </select>
-        </div>
-        <div>
-          <label for="loginPasswordInput" class="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">Password</label>
-          <input id="loginPasswordInput" type="password" required autocomplete="current-password" placeholder="Enter Division Password" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none" />
-        </div>
-        <p id="loginErrorMsg" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 ring-1 ring-rose-200"></p>
-        <button id="loginUnlockBtn" type="submit" class="w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-sm font-extrabold text-white shadow-md hover:from-indigo-700 hover:to-violet-700 transition">
-          Unlock Dashboard
-        </button>
-      </form>
-      <p class="mt-4 text-center text-[11px] text-slate-400">
-        AES-256 Encrypted Data &bull; Each division can only decrypt its own data.
+      <h2 class="text-base font-extrabold text-slate-900">Runner Collection Dashboard</h2>
+      <p id="loginScopeSubtitle" class="mt-1.5 text-xs text-slate-600">Loading your Division Dashboard...</p>
+      <p id="loginErrorMsg" class="hidden mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 ring-1 ring-rose-200"></p>
+      <p class="mt-4 text-[11px] text-slate-400">
+        AES-256 Encrypted &bull; Please use your assigned Division or HOD link.
       </p>
     </div>
   </div>
@@ -106,9 +86,6 @@
             Refresh
           </button>
           <span id="activeScopeBadge" class="hidden rounded-xl bg-emerald-400/20 px-2.5 py-1.5 text-xs font-extrabold text-emerald-100 ring-1 ring-emerald-300/40"></span>
-          <button id="logoutScopeBtn" class="hidden inline-flex items-center gap-1 rounded-xl bg-rose-500/80 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-rose-500 transition">
-            Lock
-          </button>
         </div>
       </div>
 

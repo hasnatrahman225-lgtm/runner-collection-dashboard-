@@ -129,24 +129,18 @@ async function initAuthAndManifest() {
     state.scopesManifest = [];
   }
 
-  const sel = document.getElementById('loginScopeSelect');
-  if (state.scopesManifest.length) {
-    sel.innerHTML = state.scopesManifest
-      .map((s) => `<option value="${s.id}">${s.id === 'HOD' ? 'HOD (All Divisions)' : s.id}</option>`)
-      .join('');
-  }
-
   const { scope: urlScope, key: urlKey } = getAuthParamsFromUrl();
-  if (urlScope) {
+  if (urlScope && urlKey) {
     const match = state.scopesManifest.find((s) => s.id.toLowerCase() === urlScope.toLowerCase());
     if (match) {
-      sel.value = match.id;
-      sel.disabled = true;
-      document.getElementById('loginScopeSubtitle').textContent = `Division Portal: ${match.id}`;
-      if (urlKey) {
-        const ok = await unlockScope(match.id, urlKey, false);
-        if (ok) return;
-      }
+      document.getElementById('loginScopeSubtitle').textContent = `Loading ${match.id} Dashboard...`;
+      const ok = await unlockScope(match.id, urlKey, false);
+      if (ok) return;
+    } else {
+      const errEl = document.getElementById('loginErrorMsg');
+      errEl.textContent = `Unknown division: ${urlScope}`;
+      errEl.classList.remove('hidden');
+      return;
     }
   }
 
@@ -154,11 +148,16 @@ async function initAuthAndManifest() {
     const saved = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || 'null');
     if (saved && saved.scope && saved.password) {
       if (!urlScope || saved.scope.toLowerCase() === urlScope.toLowerCase()) {
-        await unlockScope(saved.scope, saved.password, true);
-        return;
+        const ok = await unlockScope(saved.scope, saved.password, true);
+        if (ok) return;
       }
     }
   } catch (e) {}
+
+  document.getElementById('loginScopeSubtitle').textContent = 'Private Dashboard';
+  const errEl = document.getElementById('loginErrorMsg');
+  errEl.textContent = 'Please open this dashboard using your assigned Division or HOD link.';
+  errEl.classList.remove('hidden');
 }
 
 async function unlockScope(scopeId, password, silent = false) {
@@ -188,7 +187,6 @@ async function unlockScope(scopeId, password, silent = false) {
     const badge = document.getElementById('activeScopeBadge');
     badge.textContent = scopeId === 'HOD' ? 'HOD (All)' : scopeId;
     badge.classList.remove('hidden');
-    document.getElementById('logoutScopeBtn').classList.remove('hidden');
 
     document.getElementById('lastUpdatedText').textContent = new Date(
       state.data.meta.lastUpdated
@@ -1049,30 +1047,6 @@ document.getElementById('schedSearchInput').addEventListener('input', (e) => {
 document.getElementById('schedStatusFilter').addEventListener('change', (e) => {
   state.schedStatus = e.target.value;
   renderTodaySchedule();
-});
-
-document.getElementById('loginGateForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const scopeId = document.getElementById('loginScopeSelect').value;
-  const pwd = document.getElementById('loginPasswordInput').value;
-  const btn = document.getElementById('loginUnlockBtn');
-  btn.disabled = true;
-  btn.textContent = 'Decrypting...';
-  await unlockScope(scopeId, pwd, false);
-  btn.disabled = false;
-  btn.textContent = 'Unlock Dashboard';
-});
-
-document.getElementById('logoutScopeBtn').addEventListener('click', () => {
-  sessionStorage.removeItem(AUTH_SESSION_KEY);
-  state.authScope = null;
-  state.authPassword = null;
-  state.data = null;
-  document.getElementById('loginPasswordInput').value = '';
-  document.getElementById('loginErrorMsg').classList.add('hidden');
-  document.getElementById('activeScopeBadge').classList.add('hidden');
-  document.getElementById('logoutScopeBtn').classList.add('hidden');
-  document.getElementById('loginGateOverlay').classList.remove('hidden');
 });
 
 document.getElementById('refreshBtn').addEventListener('click', loadData);
