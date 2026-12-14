@@ -110,9 +110,12 @@ async function decryptPayload(encObj, password) {
   return JSON.parse(new TextDecoder().decode(plainBuf));
 }
 
-function getRequestedScopeFromUrl() {
+function getAuthParamsFromUrl() {
   const params = new URLSearchParams(window.location.search);
-  return (params.get('div') || params.get('scope') || '').trim();
+  return {
+    scope: (params.get('div') || params.get('scope') || '').trim(),
+    key: (params.get('k') || params.get('key') || '').trim(),
+  };
 }
 
 async function initAuthAndManifest() {
@@ -133,13 +136,17 @@ async function initAuthAndManifest() {
       .join('');
   }
 
-  const urlScope = getRequestedScopeFromUrl();
+  const { scope: urlScope, key: urlKey } = getAuthParamsFromUrl();
   if (urlScope) {
     const match = state.scopesManifest.find((s) => s.id.toLowerCase() === urlScope.toLowerCase());
     if (match) {
       sel.value = match.id;
       sel.disabled = true;
-      document.getElementById('loginScopeSubtitle').textContent = `Division Portal: ${match.id} • Enter Password`;
+      document.getElementById('loginScopeSubtitle').textContent = `Division Portal: ${match.id}`;
+      if (urlKey) {
+        const ok = await unlockScope(match.id, urlKey, false);
+        if (ok) return;
+      }
     }
   }
 
