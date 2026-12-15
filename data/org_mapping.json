@@ -685,9 +685,9 @@
   },
   "SCOC3-3": {
     "segment": "Sales",
-    "division": "Team Leader (Manager)",
-    "area": "Team Leader (Manager)",
-    "district": "Team Leader (Manager)"
+    "division": "DIV-4",
+    "area": "DIV-4",
+    "district": "DIV-4"
   },
   "SD1-1": {
     "segment": "Sales",
@@ -775,9 +775,9 @@
   },
   "SM1-5": {
     "segment": "Sales",
-    "division": "DIV-4",
-    "area": "Area-M1",
-    "district": "Dhaka"
+    "division": "DIV-1",
+    "area": "Area-SA6",
+    "district": "Dinajpur, Thakurgaon, Panchagarh"
   },
   "SM2-1": {
     "segment": "Sales",
