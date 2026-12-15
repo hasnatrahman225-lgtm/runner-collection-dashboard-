@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-15T06:25:22.527901+06:00",
+  "lastUpdated": "2026-12-12T00:23:34.829572+06:00",
   "scopes": [
     {
       "id": "HOD",
@@ -25,11 +25,6 @@
       "id": "DIV-4",
       "slug": "DIV-4",
       "file": "data/scopes/DIV-4.enc.json"
-    },
-    {
-      "id": "SHOD",
-      "slug": "SHOD",
-      "file": "data/scopes/SHOD.enc.json"
     }
   ]
 }

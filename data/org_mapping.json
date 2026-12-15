@@ -649,9 +649,9 @@
   },
   "SCOC1-4": {
     "segment": "Sales",
-    "division": "SHOD",
-    "area": "Area-SCOC",
-    "district": "Dhaka"
+    "division": "DIV-4",
+    "area": "DIV-4",
+    "district": "DIV-4"
   },
   "SCOC2-1": {
     "segment": "Sales",
@@ -883,8 +883,8 @@
   },
   "SN1KAM": {
     "segment": "Sales",
-    "division": "SHOD",
-    "area": "Area-SN1K",
-    "district": "Dhaka"
+    "division": "DIV-3",
+    "area": "DIV-3",
+    "district": "DIV-3"
   }
 }
