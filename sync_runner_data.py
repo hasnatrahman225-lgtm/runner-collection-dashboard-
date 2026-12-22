@@ -395,6 +395,8 @@ def main() -> None:
                 "district": dist,
                 "area": a,
                 "unit": u_name,
+                "empId": str(st.get("empId") or "").strip(),
+                "officerName": str(st.get("officerName") or "").strip(),
                 "subUnits": [],
                 "totalFiles": 0,
                 "monthPaidCustomers": 0,

@@ -423,468 +423,624 @@
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA1",
-    "district": "Bogra, Noagaon, Joypurhat"
+    "district": "Bogra, Noagaon, Joypurhat",
+    "empId": "30939",
+    "officerName": "MD. AMINUL ISLAM"
   },
   "SA1-2": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA1",
-    "district": "Bogra, Noagaon, Joypurhat"
+    "district": "Bogra, Noagaon, Joypurhat",
+    "empId": "31495",
+    "officerName": "MD.BAEZID HOSSAIN"
   },
   "SA1-3": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA1",
-    "district": "Bogra, Noagaon, Joypurhat"
+    "district": "Bogra, Noagaon, Joypurhat",
+    "empId": "30921",
+    "officerName": "MD.ALI MAMUN"
   },
   "SA2-1": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA2",
-    "district": "Rajshahi, Chapainawabganj"
+    "district": "Rajshahi, Chapainawabganj",
+    "empId": "30680",
+    "officerName": "ABDUL MANNAN"
   },
   "SA2-2": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA2",
-    "district": "Rajshahi, Chapainawabganj"
+    "district": "Rajshahi, Chapainawabganj",
+    "empId": "32315",
+    "officerName": "MD.NAHIDUL ISLAM (10/05/2026)"
   },
   "SA2-3": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA2",
-    "district": "Rajshahi, Chapainawabganj"
+    "district": "Rajshahi, Chapainawabganj",
+    "empId": "32316",
+    "officerName": "MD.YAMAN ESRATSA FOLLO (10/05/2026)"
   },
   "SA3-1": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA3",
-    "district": "Natore, Pabna"
+    "district": "Natore, Pabna",
+    "empId": "32275",
+    "officerName": "MD.SHAH ALAM(07/12/2025)"
   },
   "SA3-2": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA3",
-    "district": "Natore, Pabna"
+    "district": "Natore, Pabna",
+    "empId": "32218",
+    "officerName": "HASANALIKHAN (AM)"
   },
   "SA3-3": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA3",
-    "district": "Natore, Pabna"
+    "district": "Natore, Pabna",
+    "empId": "32273",
+    "officerName": "MISKATUL JAN(18/01/2026)"
   },
   "SA4-1": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA4",
-    "district": "Rangpur, Lalmonirhat, Kurigram"
+    "district": "Rangpur, Lalmonirhat, Kurigram",
+    "empId": "32295",
+    "officerName": "MD.SAGOR MIHA (01/02/2026)"
   },
   "SA4-2": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA4",
-    "district": "Rangpur, Lalmonirhat, Kurigram"
+    "district": "Rangpur, Lalmonirhat, Kurigram",
+    "empId": "31907",
+    "officerName": "MD.TOZAMMEL HOQUE"
   },
   "SA4-3": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA4",
-    "district": "Rangpur, Lalmonirhat, Kurigram"
+    "district": "Rangpur, Lalmonirhat, Kurigram",
+    "empId": "32344",
+    "officerName": "MD. SHOFIQUL ISLAM"
   },
   "SA5-1": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA5",
-    "district": "Rangpur, Nilphamari, Gaibandha"
+    "district": "Rangpur, Nilphamari, Gaibandha",
+    "empId": "32235",
+    "officerName": "MEHDI HASAN"
   },
   "SA5-2": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA5",
-    "district": "Rangpur, Nilphamari, Gaibandha"
+    "district": "Rangpur, Nilphamari, Gaibandha",
+    "empId": "32210",
+    "officerName": "MD.ABDUL ALIM"
   },
   "SA5-3": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA5",
-    "district": "Rangpur, Nilphamari, Gaibandha"
+    "district": "Rangpur, Nilphamari, Gaibandha",
+    "empId": "32267",
+    "officerName": "MD.ASHIK HOSSAIN(23/11/2025)"
   },
   "SA6-1": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA6",
-    "district": "Dinajpur, Thakurgaon, Panchagarh"
+    "district": "Dinajpur, Thakurgaon, Panchagarh",
+    "empId": "030868",
+    "officerName": "Md.Rakib Hasan Khan (AM)"
   },
   "SA6-2": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA6",
-    "district": "Dinajpur, Thakurgaon, Panchagarh"
+    "district": "Dinajpur, Thakurgaon, Panchagarh",
+    "empId": "32236",
+    "officerName": "SHIMUN BARI LEION"
   },
   "SA6-3": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA6",
-    "district": "Dinajpur, Thakurgaon, Panchagarh"
+    "district": "Dinajpur, Thakurgaon, Panchagarh",
+    "empId": "32219",
+    "officerName": "MD.SHAMIM REZA"
   },
   "SA7-1": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA7",
-    "district": "Bogra, Sirajganj"
+    "district": "Bogra, Sirajganj",
+    "empId": "32345",
+    "officerName": "MD MAHEDI HASAN"
   },
   "SA7-2": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA7",
-    "district": "Bogra, Sirajganj"
+    "district": "Bogra, Sirajganj",
+    "empId": "31949",
+    "officerName": "MD.MANIK MIA"
   },
   "SB1-1": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB1",
-    "district": "Khulna"
+    "district": "Khulna",
+    "empId": "32268",
+    "officerName": "GOLAM MOSTAFA"
   },
   "SB1-2": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB1",
-    "district": "Khulna"
+    "district": "Khulna",
+    "empId": "32279",
+    "officerName": "MD.SHAKAWATH HOSSAIN (10/12/2025)"
   },
   "SB1-4": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB1",
-    "district": "Khulna"
+    "district": "Khulna",
+    "empId": "30753",
+    "officerName": "MD.ABDURRAHIMMONDAL (AM)"
   },
   "SB2-1": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB2",
-    "district": "Jessore"
+    "district": "Jessore",
+    "empId": "31703",
+    "officerName": "MD.SOFIKUR RAHMAN"
   },
   "SB2-2": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB2",
-    "district": "Jessore"
+    "district": "Jessore",
+    "empId": "32323",
+    "officerName": "MDARMAN HASAN ASIF(15/06/2026)"
   },
   "SB2-3": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB2",
-    "district": "Jessore"
+    "district": "Jessore",
+    "empId": "32209",
+    "officerName": "MD.ALAMIN"
   },
   "SB3-1": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB3",
-    "district": "Faridpur"
+    "district": "Faridpur",
+    "empId": "32206",
+    "officerName": "MD SUMON MUNSHI"
   },
   "SB3-2": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB3",
-    "district": "Faridpur"
+    "district": "Faridpur",
+    "empId": "32262",
+    "officerName": "MD EMRAN HOSSAIN BAPPI(20/10/2025)"
   },
   "SB3-3": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB3",
-    "district": "Faridpur"
+    "district": "Faridpur",
+    "empId": "32272",
+    "officerName": "ASHIKUR RAHMAN(07/12/2025)"
   },
   "SB3-4": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB3",
-    "district": "Faridpur"
+    "district": "Faridpur",
+    "empId": "30832",
+    "officerName": "MD.JILLUR RAHIM MIA"
   },
   "SB3-5": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB3",
-    "district": "Faridpur"
+    "district": "Faridpur",
+    "empId": "30758",
+    "officerName": "MD.ABDULKAYUM (AM)"
   },
   "SB4-1": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB4",
-    "district": "Khustia"
+    "district": "Khustia",
+    "empId": "32257",
+    "officerName": "MDRUBEL ISLAM(13/10/2025)"
   },
   "SB4-2": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SB4",
-    "district": "Khustia"
+    "district": "Khustia",
+    "empId": "32213",
+    "officerName": "MD.IBRAHIM HOSSAIN"
   },
   "SC1-1": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA6",
-    "district": "Dinajpur, Thakurgaon, Panchagarh"
+    "district": "Dinajpur, Thakurgaon, Panchagarh",
+    "empId": "32274",
+    "officerName": "SHAHAB UDDIN (07/12/2025)"
   },
   "SC1-2": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA6",
-    "district": "Dinajpur, Thakurgaon, Panchagarh"
+    "district": "Dinajpur, Thakurgaon, Panchagarh",
+    "empId": "31925",
+    "officerName": "MD.ASHIQUR RAHMAN"
   },
   "SCOC1-1": {
     "segment": "Sales",
     "division": "DIV-4",
     "area": "DIV-4",
-    "district": "DIV-4"
+    "district": "DIV-4",
+    "empId": "31861",
+    "officerName": "SHAHADAT HOSSAIN"
   },
   "SCOC1-2": {
     "segment": "Sales",
     "division": "DIV-4",
     "area": "DIV-4",
-    "district": "DIV-4"
+    "district": "DIV-4",
+    "empId": "31466",
+    "officerName": "ALOMGIR HOSSAIN"
   },
   "SCOC1-3": {
     "segment": "Sales",
     "division": "DIV-4",
     "area": "DIV-4",
-    "district": "DIV-4"
+    "district": "DIV-4",
+    "empId": "31315",
+    "officerName": "BIPLOB HOSSAIN"
   },
   "SCOC1-4": {
     "segment": "Sales",
     "division": "DIV-4",
     "area": "DIV-4",
-    "district": "DIV-4"
+    "district": "DIV-4",
+    "empId": "31312",
+    "officerName": "MAMOBINHOSSAINKHAN (AM)"
   },
   "SCOC2-1": {
     "segment": "Sales",
     "division": "DIV-4",
     "area": "DIV-4",
-    "district": "DIV-4"
+    "district": "DIV-4",
+    "empId": "31879",
+    "officerName": "MD.NAIM HOSSAIN"
   },
   "SCOC2-2": {
     "segment": "Sales",
     "division": "DIV-4",
     "area": "DIV-4",
-    "district": "DIV-4"
+    "district": "DIV-4",
+    "empId": "31970",
+    "officerName": "SHAJJADUL ISLAM"
   },
   "SCOC2-3": {
     "segment": "Sales",
     "division": "DIV-4",
     "area": "DIV-4",
-    "district": "DIV-4"
+    "district": "DIV-4",
+    "empId": "30445",
+    "officerName": "MD.AMINJANFOYSAL (AM)"
   },
   "SCOC3-1": {
     "segment": "Sales",
     "division": "DIV-4",
     "area": "DIV-4",
-    "district": "DIV-4"
+    "district": "DIV-4",
+    "empId": "30454",
+    "officerName": "LAL MOHON CHANDRAROY"
   },
   "SCOC3-2": {
     "segment": "Sales",
     "division": "DIV-4",
     "area": "DIV-4",
-    "district": "DIV-4"
+    "district": "DIV-4",
+    "empId": "32208",
+    "officerName": "BAREK MIA"
   },
   "SCOC3-3": {
     "segment": "Sales",
     "division": "DIV-4",
     "area": "DIV-4",
-    "district": "DIV-4"
+    "district": "DIV-4",
+    "empId": "31535",
+    "officerName": "MD.OMAR FARUK"
   },
   "SD1-1": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SD1",
-    "district": "Chittagong Division"
+    "district": "Chittagong Division",
+    "empId": "32234",
+    "officerName": "MD.HASAN TAREQ"
   },
   "SD1-2": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SD1",
-    "district": "Chittagong Division"
+    "district": "Chittagong Division",
+    "empId": "31516",
+    "officerName": "MD SAIFUL ISLAM"
   },
   "SD1-3": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SD1",
-    "district": "Chittagong Division"
+    "district": "Chittagong Division",
+    "empId": "32240",
+    "officerName": "MOHAMMAD OMAR FAROQ"
   },
   "SD1-4": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SD1",
-    "district": "Chittagong Division"
+    "district": "Chittagong Division",
+    "empId": "32046",
+    "officerName": "MD.RUBEL"
   },
   "SD2-1": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SD2",
-    "district": "Comilla, B. Baria, Chandpur"
+    "district": "Comilla, B. Baria, Chandpur",
+    "empId": "31688",
+    "officerName": "AL-AMIN"
   },
   "SD2-2": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SD2",
-    "district": "Comilla, B. Baria, Chandpur"
+    "district": "Comilla, B. Baria, Chandpur",
+    "empId": "32238",
+    "officerName": "MD.MOHIUDDIN"
   },
   "SD2-3": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SD2",
-    "district": "Comilla, B. Baria, Chandpur"
+    "district": "Comilla, B. Baria, Chandpur",
+    "empId": "30497",
+    "officerName": "MD.ROKNUZZAMAN (AM)"
   },
   "SD2-4": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SD2",
-    "district": "Comilla, B. Baria, Chandpur"
+    "district": "Comilla, B. Baria, Chandpur",
+    "empId": "30497",
+    "officerName": "MD.ROKNUZZAMAN (AM)"
   },
   "SD3-1": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SD3",
-    "district": "Noakhali, Laxmipur, Feni"
+    "district": "Noakhali, Laxmipur, Feni",
+    "empId": "32057",
+    "officerName": "MD.NUR ISLAM NAHID"
   },
   "SD3-2": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SD3",
-    "district": "Noakhali, Laxmipur, Feni"
+    "district": "Noakhali, Laxmipur, Feni",
+    "empId": "32324",
+    "officerName": "KAMRUL HASSAN( 15/06/2026)"
   },
   "SM1-1": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA6",
-    "district": "Dinajpur, Thakurgaon, Panchagarh"
+    "district": "Dinajpur, Thakurgaon, Panchagarh",
+    "empId": "32192",
+    "officerName": "MD LITU MOLLAH"
   },
   "SM1-2": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA6",
-    "district": "Dinajpur, Thakurgaon, Panchagarh"
+    "district": "Dinajpur, Thakurgaon, Panchagarh",
+    "empId": "31436",
+    "officerName": "ZAHIDUL ISLAM"
   },
   "SM1-3": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA6",
-    "district": "Dinajpur, Thakurgaon, Panchagarh"
+    "district": "Dinajpur, Thakurgaon, Panchagarh",
+    "empId": "032065",
+    "officerName": "SK. SAJIBUL HASAN"
   },
   "SM1-4": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA6",
-    "district": "Dinajpur, Thakurgaon, Panchagarh"
+    "district": "Dinajpur, Thakurgaon, Panchagarh",
+    "empId": "32020",
+    "officerName": "MD.SIRAJUL ISLAM"
   },
   "SM1-5": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SA6",
-    "district": "Dinajpur, Thakurgaon, Panchagarh"
+    "district": "Dinajpur, Thakurgaon, Panchagarh",
+    "empId": "32303",
+    "officerName": "Md. Ali Mamun (AM)"
   },
   "SM2-1": {
     "segment": "Sales",
     "division": "DIV-3",
     "area": "DIV-3",
-    "district": "DIV-3"
+    "district": "DIV-3",
+    "empId": "30694",
+    "officerName": "KM ABU HENA SHOHEL"
   },
   "SM2-2": {
     "segment": "Sales",
     "division": "DIV-3",
     "area": "DIV-3",
-    "district": "DIV-3"
+    "district": "DIV-3",
+    "empId": "32244",
+    "officerName": "MD.ABDULLAH AL FARHAD(15/05/2025)"
   },
   "SM2-3": {
     "segment": "Sales",
     "division": "DIV-3",
     "area": "DIV-3",
-    "district": "DIV-3"
+    "district": "DIV-3",
+    "empId": "30655",
+    "officerName": "MD.DELJAR HOSSAIN"
   },
   "SM2-4": {
     "segment": "Sales",
     "division": "DIV-3",
     "area": "DIV-3",
-    "district": "DIV-3"
+    "district": "DIV-3",
+    "empId": "31514",
+    "officerName": "MUHAMMAD MAMRUL HASAN AKANDA"
   },
   "SM2-5": {
     "segment": "Sales",
     "division": "DIV-3",
     "area": "DIV-3",
-    "district": "DIV-3"
+    "district": "DIV-3",
+    "empId": "32347",
+    "officerName": "Md. Razon Ali"
   },
   "SM3-1": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SM3",
-    "district": "Gazipur Sadar & Joydebpur Sadar"
+    "district": "Gazipur Sadar & Joydebpur Sadar",
+    "empId": "31400",
+    "officerName": "MD.ASHRAFUL KARIM"
   },
   "SM3-2": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SM3",
-    "district": "Gazipur Sadar & Joydebpur Sadar"
+    "district": "Gazipur Sadar & Joydebpur Sadar",
+    "empId": "32241",
+    "officerName": "MD.SOHEL RANA"
   },
   "SM3-3": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SM3",
-    "district": "Gazipur Sadar & Joydebpur Sadar"
+    "district": "Gazipur Sadar & Joydebpur Sadar",
+    "empId": "31765",
+    "officerName": "MD.AMINULISLAM (AM)"
   },
   "SM3-4": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SM3",
-    "district": "Gazipur Sadar & Joydebpur Sadar"
+    "district": "Gazipur Sadar & Joydebpur Sadar",
+    "empId": "31765",
+    "officerName": "MD.AMINULISLAM (AM)"
   },
   "SM4-1": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SM4",
-    "district": "Dhaka, Munshiganj"
+    "district": "Dhaka, Munshiganj",
+    "empId": "32183",
+    "officerName": "NYMUR HASAN"
   },
   "SM4-2": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SM4",
-    "district": "Dhaka, Munshiganj"
+    "district": "Dhaka, Munshiganj",
+    "empId": "32237",
+    "officerName": "ARF ERDOUS"
   },
   "SM4-3": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SM4",
-    "district": "Dhaka, Munshiganj"
+    "district": "Dhaka, Munshiganj",
+    "empId": "31848",
+    "officerName": "MD. MOSTAFIZUR RAHMAN"
   },
   "SM4-4": {
     "segment": "Sales",
     "division": "DIV-1",
     "area": "Area-SM4",
-    "district": "Dhaka, Munshiganj"
+    "district": "Dhaka, Munshiganj",
+    "empId": "31910",
+    "officerName": "MD INZAMAMUL"
   },
   "SM5-1": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SM5",
-    "district": "Tongi & Kaligonj"
+    "district": "Tongi & Kaligonj",
+    "empId": "31945",
+    "officerName": "MD.UZZOL MIA"
   },
   "SM5-2": {
     "segment": "Sales",
     "division": "DIV-2",
     "area": "Area-SM5",
-    "district": "Tongi & Kaligonj"
+    "district": "Tongi & Kaligonj",
+    "empId": "31296",
+    "officerName": "SADIAA FRIN"
   },
   "SN1-1": {
     "segment": "Sales",
     "division": "DIV-3",
     "area": "DIV-3",
-    "district": "DIV-3"
+    "district": "DIV-3",
+    "empId": "32349",
+    "officerName": "Shah Mahmodur Rahman"
   },
   "SN1-3": {
     "segment": "Sales",
     "division": "DIV-3",
     "area": "DIV-3",
-    "district": "DIV-3"
+    "district": "DIV-3",
+    "empId": "32342",
+    "officerName": "AHMED ISTIAK"
   },
   "SN1KAM": {
     "segment": "Sales",
     "division": "DIV-3",
     "area": "DIV-3",
-    "district": "DIV-3"
+    "district": "DIV-3",
+    "empId": "",
+    "officerName": ""
   }
 }

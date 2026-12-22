@@ -617,7 +617,7 @@ function renderTable(units) {
 
   let rows = state.activeTab === 'division' ? aggregateBy(units, 'division') : state.activeTab === 'area' ? aggregateBy(units, 'area') : units.map((u) => ({ ...u, label: u.unit }));
   const firstColTitle = state.activeTab === 'division' ? 'Division' : state.activeTab === 'area' ? 'Area' : 'Unit';
-  if (q) rows = rows.filter((r) => `${r.label} ${r.division || ''} ${r.district || ''} ${r.segment}`.toLowerCase().includes(q));
+  if (q) rows = rows.filter((r) => `${r.label} ${r.empId || ''} ${r.officerName || ''} ${r.division || ''} ${r.district || ''} ${r.segment}`.toLowerCase().includes(q));
 
   const extraCols = state.custom.customColumns || [];
   const isUnitEdit = state.editMode && state.activeTab === 'unit';
@@ -625,6 +625,7 @@ function renderTable(units) {
   head.innerHTML = `
     <tr>
       <th class="px-2 py-2">${firstColTitle}</th>
+      ${state.activeTab === 'unit' ? '<th class="px-1.5 py-2">Emp ID</th><th class="px-2 py-2">Officer Name</th>' : ''}
       <th class="px-1.5 py-2">Seg</th>
       <th class="px-1.5 py-2 text-center">Files</th>
       <th class="px-1.5 py-2 text-center">Paid</th>
@@ -656,6 +657,7 @@ function renderTable(units) {
               ${r.label}
               ${state.activeTab === 'unit' ? `<span class="ml-1 text-[10px] font-normal text-slate-400">(${r.division})</span>` : ''}
             </td>
+            ${state.activeTab === 'unit' ? `<td class="px-1.5 py-1.5 font-mono text-[10px] font-semibold text-slate-600">${r.empId || '-'}</td><td class="px-2 py-1.5 font-semibold text-slate-800">${r.officerName || '-'}</td>` : ''}
             <td class="px-1.5 py-1.5"><span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold ${r.segment === 'Sales' ? 'bg-sky-100 text-sky-800' : 'bg-violet-100 text-violet-800'}">${r.segment === 'Sales' ? 'S' : 'CR'}</span></td>
             <td class="px-1.5 py-1.5 text-center font-bold tabular-nums"><span ${cellAttr(r.label, 'totalFiles')}>${fmtNum(r.totalFiles || 0)}</span></td>
             <td class="px-1.5 py-1.5 text-center font-bold text-indigo-700 tabular-nums">${fmtNum(r.monthPaidCustomers || 0)}</td>
@@ -930,9 +932,9 @@ function renderAll() {
 
 function exportCSV() {
   const units = getFilteredUnits();
-  const headers = ['Segment', 'Division', 'District', 'Area', 'Unit', 'TotalFiles', 'MonthPaidCustomers', 'TodayScheduledAmount', 'TodayCollectedAmount', 'MonthTarget', 'MonthCollected', 'TotalReceivable', 'ArrearDue', 'Overdue1Plus', 'Overdue2Plus', 'Overdue3Plus'];
+  const headers = ['Segment', 'Division', 'District', 'Area', 'Unit', 'EmpID', 'OfficerName', 'TotalFiles', 'MonthPaidCustomers', 'TodayScheduledAmount', 'TodayCollectedAmount', 'MonthTarget', 'MonthCollected', 'TotalReceivable', 'ArrearDue', 'Overdue1Plus', 'Overdue2Plus', 'Overdue3Plus'];
   const lines = [headers.join(',')];
-  units.forEach((u) => lines.push([`"${u.segment}"`, `"${u.division}"`, `"${u.district}"`, `"${u.area}"`, `"${u.unit}"`, u.totalFiles || 0, u.monthPaidCustomers || 0, u.todayScheduledAmount, u.todayCollectedAmount, u.monthTarget, u.monthCollected, u.totalReceivable || 0, u.arrearDue || 0, u.overdue1Plus, u.overdue2Plus, u.overdue3Plus].join(',')));
+  units.forEach((u) => lines.push([`"${u.segment}"`, `"${u.division}"`, `"${u.district}"`, `"${u.area}"`, `"${u.unit}"`, `"${u.empId || ''}"`, `"${u.officerName || ''}"`, u.totalFiles || 0, u.monthPaidCustomers || 0, u.todayScheduledAmount, u.todayCollectedAmount, u.monthTarget, u.monthCollected, u.totalReceivable || 0, u.arrearDue || 0, u.overdue1Plus, u.overdue2Plus, u.overdue3Plus].join(',')));
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
