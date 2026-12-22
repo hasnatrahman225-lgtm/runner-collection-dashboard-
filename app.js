@@ -786,8 +786,17 @@ function renderCustomTables() {
   }));
 }
 
+function getUnitOfficerMap() {
+  const m = new Map();
+  (state.data?.units || []).forEach((u) => {
+    m.set(u.unit, { empId: u.empId || '', officerName: u.officerName || '' });
+  });
+  return m;
+}
+
 function renderTodaySchedule() {
   const list = state.data?.todaySchedule || [];
+  const offMap = getUnitOfficerMap();
   const q = state.schedSearch.trim().toLowerCase();
   const baseFiltered = list.filter((s) => {
     if (state.segment !== 'All' && s.segment !== state.segment) return false;
@@ -812,18 +821,27 @@ function renderTodaySchedule() {
 
   const filtered = baseFiltered.filter((s) => {
     if (state.schedStatus !== 'All' && s.status !== state.schedStatus) return false;
-    if (q && !`${s.customerName} ${s.orderNo} ${s.unit} ${s.division} ${s.area}`.toLowerCase().includes(q)) return false;
+    const off = offMap.get(s.unit) || {};
+    const empId = s.empId || off.empId || '';
+    const officerName = s.officerName || off.officerName || '';
+    if (q && !`${s.customerName} ${s.orderNo} ${s.unit} ${empId} ${officerName} ${s.division} ${s.area}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
   const body = document.getElementById('todayScheduleBody');
   const shown = filtered.slice(0, 400);
   body.innerHTML = shown.length
-    ? shown.map((s, idx) => `
+    ? shown.map((s, idx) => {
+      const off = offMap.get(s.unit) || {};
+      const empId = s.empId || off.empId || '-';
+      const officerName = s.officerName || off.officerName || '-';
+      return `
       <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-amber-50/25'} hover:bg-amber-50/70">
         <td class="px-2 py-1.5 font-mono font-semibold text-indigo-700">${s.orderNo}</td>
         <td class="px-2 py-1.5 font-bold text-slate-900">${s.customerName}</td>
         <td class="px-2 py-1.5 font-semibold text-slate-800">${s.unit}</td>
+        <td class="px-2 py-1.5 font-mono text-[10px] font-semibold text-slate-600">${empId}</td>
+        <td class="px-2 py-1.5 font-semibold text-slate-800">${officerName}</td>
         <td class="px-2 py-1.5 text-slate-500">${s.division} &bull; ${s.area}</td>
         <td class="px-2 py-1.5">
           <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${s.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${s.status}</span>
@@ -831,12 +849,13 @@ function renderTodaySchedule() {
         <td class="px-2 py-1.5 text-right font-bold text-slate-800 tabular-nums">${fmtBDT(s.scheduledAmount)}</td>
         <td class="px-2 py-1.5 text-right font-extrabold text-emerald-700 tabular-nums">${fmtBDT(s.paidAmount)}</td>
       </tr>
-    `).join('')
-    : `<tr><td colspan="7" class="px-3 py-5 text-center text-slate-400">No payment schedules due today for the selected filter.</td></tr>`;
+    `; }).join('')
+    : `<tr><td colspan="9" class="px-3 py-5 text-center text-slate-400">No payment schedules due today for the selected filter.</td></tr>`;
 }
 
 function renderCustomerDetails() {
   const list = state.data?.customerPayments || [];
+  const offMap = getUnitOfficerMap();
   const q = state.custSearch.trim().toLowerCase();
   const filtered = list.filter((p) => {
     if (state.segment !== 'All' && p.segment !== state.segment) return false;
@@ -845,7 +864,10 @@ function renderCustomerDetails() {
     if (state.unit.length && !state.unit.includes(p.unit)) return false;
     if (state.custType !== 'All' && p.type !== state.custType) return false;
     if (state.custDate !== 'All' && p.date !== state.custDate) return false;
-    if (q && !`${p.customerName} ${p.orderNo} ${p.unit} ${p.division} ${p.area}`.toLowerCase().includes(q)) return false;
+    const off = offMap.get(p.unit) || {};
+    const empId = p.empId || off.empId || '';
+    const officerName = p.officerName || off.officerName || '';
+    if (q && !`${p.customerName} ${p.orderNo} ${p.unit} ${empId} ${officerName} ${p.division} ${p.area}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
@@ -855,12 +877,18 @@ function renderCustomerDetails() {
   const body = document.getElementById('custDetailsBody');
   const shown = filtered.slice(0, 300);
   body.innerHTML = shown.length
-    ? shown.map((p, idx) => `
+    ? shown.map((p, idx) => {
+      const off = offMap.get(p.unit) || {};
+      const empId = p.empId || off.empId || '-';
+      const officerName = p.officerName || off.officerName || '-';
+      return `
       <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-cyan-50/20'} hover:bg-cyan-50/60">
         <td class="px-2 py-1.5 font-semibold whitespace-nowrap">${p.date}</td>
         <td class="px-2 py-1.5 font-mono font-semibold text-indigo-700">${p.orderNo}</td>
         <td class="px-2 py-1.5 font-bold text-slate-900">${p.customerName}</td>
         <td class="px-2 py-1.5 font-semibold text-slate-800">${p.unit}</td>
+        <td class="px-2 py-1.5 font-mono text-[10px] font-semibold text-slate-600">${empId}</td>
+        <td class="px-2 py-1.5 font-semibold text-slate-800">${officerName}</td>
         <td class="px-2 py-1.5 text-slate-500">${p.division} &bull; ${p.area}</td>
         <td class="px-2 py-1.5"><span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold ${typeBadge(p.type)}">${p.type}</span></td>
         <td class="px-2 py-1.5 text-right tabular-nums text-blue-700">${fmtBDT(p.currentAmount)}</td>
@@ -869,8 +897,8 @@ function renderCustomerDetails() {
         <td class="px-2 py-1.5 text-right tabular-nums text-slate-500">${fmtBDT(p.penalty)}</td>
         <td class="px-2 py-1.5 text-right font-extrabold text-emerald-700 tabular-nums">${fmtBDT(p.totalAmount)}</td>
       </tr>
-    `).join('')
-    : `<tr><td colspan="11" class="px-3 py-5 text-center text-slate-400">No customer payments match your filter.</td></tr>`;
+    `; }).join('')
+    : `<tr><td colspan="13" class="px-3 py-5 text-center text-slate-400">No customer payments match your filter.</td></tr>`;
 }
 
 function applyWidgetVisibility() {
