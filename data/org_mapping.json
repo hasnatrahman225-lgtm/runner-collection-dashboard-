@@ -3,169 +3,225 @@
     "segment": "Credit Sales",
     "division": "Zone-A",
     "area": "Area-A",
-    "district": "Area-A"
+    "district": "Area-A",
+    "empId": "30877",
+    "officerName": "Md. Mahbubul Alam"
   },
   "A1-2": {
     "segment": "Credit Sales",
     "division": "Zone-A",
     "area": "Area-A",
-    "district": "Area-A"
+    "district": "Area-A",
+    "empId": "30877",
+    "officerName": "Md. Mahbubul Alam"
   },
   "A1-3": {
     "segment": "Credit Sales",
     "division": "Zone-A",
     "area": "Area-A",
-    "district": "Area-A"
+    "district": "Area-A",
+    "empId": "30877",
+    "officerName": "Md. Mahbubul Alam"
   },
   "A2-1": {
     "segment": "Credit Sales",
     "division": "Zone-A",
     "area": "Area-A",
-    "district": "Area-A"
+    "district": "Area-A",
+    "empId": "31398",
+    "officerName": "Md. Babul Hossain"
   },
   "A2-2": {
     "segment": "Credit Sales",
     "division": "Zone-A",
     "area": "Area-A",
-    "district": "Area-A"
+    "district": "Area-A",
+    "empId": "31398",
+    "officerName": "Md. Babul Hossain"
   },
   "A2-3": {
     "segment": "Credit Sales",
     "division": "Zone-A",
     "area": "Area-A",
-    "district": "Area-A"
+    "district": "Area-A",
+    "empId": "31398",
+    "officerName": "Md. Babul Hossain"
   },
   "A2-4": {
     "segment": "Credit Sales",
     "division": "Zone-A",
     "area": "Area-A",
-    "district": "Area-A"
+    "district": "Area-A",
+    "empId": "31398",
+    "officerName": "Md. Babul Hossain"
   },
   "A2-5": {
     "segment": "Credit Sales",
     "division": "Zone-A",
     "area": "Area-A",
-    "district": "Area-A"
+    "district": "Area-A",
+    "empId": "31398",
+    "officerName": "Md. Babul Hossain"
   },
   "B1-1": {
     "segment": "Credit Sales",
     "division": "Zone-B",
     "area": "Area-B",
-    "district": "Area-B"
+    "district": "Area-B",
+    "empId": "31364",
+    "officerName": "Md. Masud Rana"
   },
   "B1-2": {
     "segment": "Credit Sales",
     "division": "Zone-B",
     "area": "Area-B",
-    "district": "Area-B"
+    "district": "Area-B",
+    "empId": "31364",
+    "officerName": "Md. Masud Rana"
   },
   "B1-3": {
     "segment": "Credit Sales",
     "division": "Zone-B",
     "area": "Area-B",
-    "district": "Area-B"
+    "district": "Area-B",
+    "empId": "31364",
+    "officerName": "Md. Masud Rana"
   },
   "B1-4": {
     "segment": "Credit Sales",
     "division": "Zone-B",
     "area": "Area-B",
-    "district": "Area-B"
+    "district": "Area-B",
+    "empId": "31364",
+    "officerName": "Md. Masud Rana"
   },
   "B2-1": {
     "segment": "Credit Sales",
     "division": "Zone-B",
     "area": "Area-B",
-    "district": "Area-B"
+    "district": "Area-B",
+    "empId": "30943",
+    "officerName": "Md. Abdur Rakib"
   },
   "B2-2": {
     "segment": "Credit Sales",
     "division": "Zone-B",
     "area": "Area-B",
-    "district": "Area-B"
+    "district": "Area-B",
+    "empId": "30943",
+    "officerName": "Md. Abdur Rakib"
   },
   "B2-3": {
     "segment": "Credit Sales",
     "division": "Zone-B",
     "area": "Area-B",
-    "district": "Area-B"
+    "district": "Area-B",
+    "empId": "30943",
+    "officerName": "Md. Abdur Rakib"
   },
   "B3-1": {
     "segment": "Credit Sales",
     "division": "Zone-B",
     "area": "Area-B",
-    "district": "Area-B"
+    "district": "Area-B",
+    "empId": "31364",
+    "officerName": "Md. Masud Rana"
   },
   "C1-1": {
     "segment": "Credit Sales",
     "division": "Zone-C",
     "area": "Area-C",
-    "district": "Area-C"
+    "district": "Area-C",
+    "empId": "30972",
+    "officerName": "Md. Mahfuj Hossain"
   },
   "C1-2": {
     "segment": "Credit Sales",
     "division": "Zone-C",
     "area": "Area-C",
-    "district": "Area-C"
+    "district": "Area-C",
+    "empId": "30972",
+    "officerName": "Md. Mahfuj Hossain"
   },
   "C1-3": {
     "segment": "Credit Sales",
     "division": "Zone-C",
     "area": "Area-C",
-    "district": "Area-C"
+    "district": "Area-C",
+    "empId": "30972",
+    "officerName": "Md. Mahfuj Hossain"
   },
   "C1-4": {
     "segment": "Credit Sales",
     "division": "Zone-C",
     "area": "Area-C",
-    "district": "Area-C"
+    "district": "Area-C",
+    "empId": "30972",
+    "officerName": "Md. Mahfuj Hossain"
   },
   "C2-2": {
     "segment": "Credit Sales",
     "division": "Zone-C",
     "area": "Area-C",
-    "district": "Area-C"
+    "district": "Area-C",
+    "empId": "30972",
+    "officerName": "Md. Mahfuj Hossain"
   },
   "D1-1": {
     "segment": "Credit Sales",
     "division": "Zone-D",
     "area": "Area-D",
-    "district": "Area-D"
+    "district": "Area-D",
+    "empId": "30706",
+    "officerName": "Md. Hassanuzzaman"
   },
   "D1-2": {
     "segment": "Credit Sales",
     "division": "Zone-D",
     "area": "Area-D",
-    "district": "Area-D"
+    "district": "Area-D",
+    "empId": "30706",
+    "officerName": "Md. Hassanuzzaman"
   },
   "D1-3": {
     "segment": "Credit Sales",
     "division": "Zone-D",
     "area": "Area-D",
-    "district": "Area-D"
+    "district": "Area-D",
+    "empId": "30706",
+    "officerName": "Md. Hassanuzzaman"
   },
   "D1-4": {
     "segment": "Credit Sales",
     "division": "Zone-D",
     "area": "Area-D",
-    "district": "Area-D"
+    "district": "Area-D",
+    "empId": "30706",
+    "officerName": "Md. Hassanuzzaman"
   },
   "D2-1": {
     "segment": "Credit Sales",
     "division": "Zone-D",
     "area": "Area-D",
-    "district": "Area-D"
+    "district": "Area-D",
+    "empId": "30939",
+    "officerName": "Md. Aminul Islam"
   },
   "D2-2": {
     "segment": "Credit Sales",
     "division": "Zone-D",
     "area": "Area-D",
-    "district": "Area-D"
+    "district": "Area-D",
+    "empId": "30939",
+    "officerName": "Md. Aminul Islam"
   },
   "D2-3": {
     "segment": "Credit Sales",
     "division": "Zone-D",
     "area": "Area-D",
-    "district": "Area-D"
+    "district": "Area-D",
+    "empId": "30939",
+    "officerName": "Md. Aminul Islam"
   },
   "D3-1": {
     "segment": "Credit Sales",
@@ -177,121 +233,161 @@
     "segment": "Credit Sales",
     "division": "Zone-E",
     "area": "Area-E",
-    "district": "Area-E"
+    "district": "Area-E",
+    "empId": "31345",
+    "officerName": "Md. Shaharia Kabir"
   },
   "E1-2": {
     "segment": "Credit Sales",
     "division": "Zone-E",
     "area": "Area-E",
-    "district": "Area-E"
+    "district": "Area-E",
+    "empId": "31345",
+    "officerName": "Md. Shaharia Kabir"
   },
   "E1-3": {
     "segment": "Credit Sales",
     "division": "Zone-E",
     "area": "Area-E",
-    "district": "Area-E"
+    "district": "Area-E",
+    "empId": "31345",
+    "officerName": "Md. Shaharia Kabir"
   },
   "E1-4": {
     "segment": "Credit Sales",
     "division": "Zone-E",
     "area": "Area-E",
-    "district": "Area-E"
+    "district": "Area-E",
+    "empId": "31345",
+    "officerName": "Md. Shaharia Kabir"
   },
   "E1-5": {
     "segment": "Credit Sales",
     "division": "Zone-E",
     "area": "Area-E",
-    "district": "Area-E"
+    "district": "Area-E",
+    "empId": "31345",
+    "officerName": "Md. Shaharia Kabir"
   },
   "E2-1": {
     "segment": "Credit Sales",
     "division": "Zone-E",
     "area": "Area-E",
-    "district": "Area-E"
+    "district": "Area-E",
+    "empId": "60136",
+    "officerName": "Md. Kamruzzaman Haque"
   },
   "E2-2": {
     "segment": "Credit Sales",
     "division": "Zone-E",
     "area": "Area-E",
-    "district": "Area-E"
+    "district": "Area-E",
+    "empId": "60136",
+    "officerName": "Md. Kamruzzaman Haque"
   },
   "E2-3": {
     "segment": "Credit Sales",
     "division": "Zone-E",
     "area": "Area-E",
-    "district": "Area-E"
+    "district": "Area-E",
+    "empId": "60136",
+    "officerName": "Md. Kamruzzaman Haque"
   },
   "E2-4": {
     "segment": "Credit Sales",
     "division": "Zone-E",
     "area": "Area-E",
-    "district": "Area-E"
+    "district": "Area-E",
+    "empId": "60136",
+    "officerName": "Md. Kamruzzaman Haque"
   },
   "E3-1": {
     "segment": "Credit Sales",
     "division": "Zone-E",
     "area": "Area-E",
-    "district": "Area-E"
+    "district": "Area-E",
+    "empId": "60136",
+    "officerName": "Md. Kamruzzaman Haque"
   },
   "E3-2": {
     "segment": "Credit Sales",
     "division": "Zone-E",
     "area": "Area-E",
-    "district": "Area-E"
+    "district": "Area-E",
+    "empId": "60136",
+    "officerName": "Md. Kamruzzaman Haque"
   },
   "E3-3": {
     "segment": "Credit Sales",
     "division": "Zone-E",
     "area": "Area-E",
-    "district": "Area-E"
+    "district": "Area-E",
+    "empId": "60136",
+    "officerName": "Md. Kamruzzaman Haque"
   },
   "F1-1": {
     "segment": "Credit Sales",
     "division": "Zone-F",
     "area": "Area-F",
-    "district": "Area-F"
+    "district": "Area-F",
+    "empId": "30571",
+    "officerName": "Nitta Lal Bishwas"
   },
   "F1-2": {
     "segment": "Credit Sales",
     "division": "Zone-F",
     "area": "Area-F",
-    "district": "Area-F"
+    "district": "Area-F",
+    "empId": "30571",
+    "officerName": "Nitta Lal Bishwas"
   },
   "F1-3": {
     "segment": "Credit Sales",
     "division": "Zone-F",
     "area": "Area-F",
-    "district": "Area-F"
+    "district": "Area-F",
+    "empId": "30571",
+    "officerName": "Nitta Lal Bishwas"
   },
   "F2-1": {
     "segment": "Credit Sales",
     "division": "Zone-F",
     "area": "Area-F",
-    "district": "Area-F"
+    "district": "Area-F",
+    "empId": "30571",
+    "officerName": "Nitta Lal Bishwas"
   },
   "F2-2": {
     "segment": "Credit Sales",
     "division": "Zone-F",
     "area": "Area-F",
-    "district": "Area-F"
+    "district": "Area-F",
+    "empId": "30571",
+    "officerName": "Nitta Lal Bishwas"
   },
   "F2-3": {
     "segment": "Credit Sales",
     "division": "Zone-F",
     "area": "Area-F",
-    "district": "Area-F"
+    "district": "Area-F",
+    "empId": "30571",
+    "officerName": "Nitta Lal Bishwas"
   },
   "F3-1": {
     "segment": "Credit Sales",
     "division": "Zone-F",
     "area": "Area-F",
-    "district": "Area-F"
+    "district": "Area-F",
+    "empId": "30571",
+    "officerName": "Nitta Lal Bishwas"
   },
   "F3-2": {
     "segment": "Credit Sales",
     "division": "Zone-F",
     "area": "Area-F",
-    "district": "Area-F"
+    "district": "Area-F",
+    "empId": "30571",
+    "officerName": "Nitta Lal Bishwas"
   },
   "G1-3": {
     "segment": "Credit Sales",
@@ -315,19 +411,25 @@
     "segment": "Credit Sales",
     "division": "Zone-H",
     "area": "Area-H",
-    "district": "Area-H"
+    "district": "Area-H",
+    "empId": "30872",
+    "officerName": "Md. Shariful Islam"
   },
   "H1-2": {
     "segment": "Credit Sales",
     "division": "Zone-H",
     "area": "Area-H",
-    "district": "Area-H"
+    "district": "Area-H",
+    "empId": "30872",
+    "officerName": "Md. Shariful Islam"
   },
   "H1-3": {
     "segment": "Credit Sales",
     "division": "Zone-H",
     "area": "Area-H",
-    "district": "Area-H"
+    "district": "Area-H",
+    "empId": "30872",
+    "officerName": "Md. Shariful Islam"
   },
   "H2-2": {
     "segment": "Credit Sales",
@@ -381,43 +483,57 @@
     "segment": "Credit Sales",
     "division": "Zone-M",
     "area": "Area-M",
-    "district": "Area-M"
+    "district": "Area-M",
+    "empId": "030872",
+    "officerName": "Md. Shariful Islam"
   },
   "M1-2": {
     "segment": "Credit Sales",
     "division": "Zone-M",
     "area": "Area-M",
-    "district": "Area-M"
+    "district": "Area-M",
+    "empId": "030872",
+    "officerName": "Md. Shariful Islam"
   },
   "M1-3": {
     "segment": "Credit Sales",
     "division": "Zone-M",
     "area": "Area-M",
-    "district": "Area-M"
+    "district": "Area-M",
+    "empId": "030872",
+    "officerName": "Md. Shariful Islam"
   },
   "M2-1": {
     "segment": "Credit Sales",
     "division": "Zone-M",
     "area": "Area-M",
-    "district": "Area-M"
+    "district": "Area-M",
+    "empId": "30747",
+    "officerName": "Dhananjoy Halder"
   },
   "M2-2": {
     "segment": "Credit Sales",
     "division": "Zone-M",
     "area": "Area-M",
-    "district": "Area-M"
+    "district": "Area-M",
+    "empId": "30747",
+    "officerName": "Dhananjoy Halder"
   },
   "M2-3": {
     "segment": "Credit Sales",
     "division": "Zone-M",
     "area": "Area-M",
-    "district": "Area-M"
+    "district": "Area-M",
+    "empId": "30747",
+    "officerName": "Dhananjoy Halder"
   },
   "M3-4": {
     "segment": "Credit Sales",
     "division": "Zone-M",
     "area": "Area-M",
-    "district": "Area-M"
+    "district": "Area-M",
+    "empId": "030872",
+    "officerName": "Md. Shariful Islam"
   },
   "SA1-1": {
     "segment": "Sales",
