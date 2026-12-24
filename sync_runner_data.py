@@ -420,6 +420,7 @@ def main() -> None:
                 "arrearDue": 0.0,
                 "maturedFiles": 0,
                 "maturedArrear": 0.0,
+                "overdueUpTo1": 0,
                 "overdue1Plus": 0,
                 "overdue2Plus": 0,
                 "overdue3Plus": 0,
@@ -442,6 +443,7 @@ def main() -> None:
     today_date = now.date()
 
     order_remaining_targets: dict[str, dict[str, float]] = {}
+    order_last_emi: dict[str, datetime] = {}
     for row in target_rows:
         if len(row) <= max(idx_order, idx_arr, idx_curr, idx_recv, idx_tot, idx_unit):
             continue
@@ -455,6 +457,8 @@ def main() -> None:
 
         if ord_no:
             order_remaining_targets[ord_no] = {"arrear": arr_t, "current": curr_t}
+            if last_emi_dt:
+                order_last_emi[ord_no] = last_emi_dt
 
         u = ensure_unit("", "", raw_unit)
         u["totalFiles"] += 1
@@ -463,6 +467,8 @@ def main() -> None:
         u["monthTarget"] += tot_t
         u["totalReceivable"] += recv
 
+        if arr_t > 0 and curr_t > 0 and arr_t <= curr_t:
+            u["overdueUpTo1"] += 1
         if arr_t > 0:
             u["overdue1Plus"] += 1
         if curr_t > 0 and arr_t >= 2 * curr_t:
@@ -473,6 +479,29 @@ def main() -> None:
         if last_emi_dt and last_emi_dt.date() < today_date and (arr_t > 0 or recv > 0):
             u["maturedFiles"] += 1
             u["maturedArrear"] += arr_t if arr_t > 0 else recv
+
+    # Pre-collect running installment (inst_id, e.g. EMI_7 -> 7) across all month's daily collectable rows
+    order_running_kisti: dict[str, int] = {}
+    for d_num in range(1, days_in_month + 1):
+        _, p_rows = day_results[d_num]
+        for r in p_rows:
+            o_no = str(r.get("ord_no") or r.get("order_no") or "").strip()
+            inst_raw = str(r.get("inst_id") or "").strip()
+            m_inst = re.search(r"(\d+)", inst_raw)
+            if o_no and m_inst and o_no not in order_running_kisti:
+                order_running_kisti[o_no] = int(m_inst.group(1))
+
+    def get_kisti_info(o_no: str) -> tuple[Any, Any]:
+        run_k = order_running_kisti.get(o_no)
+        last_dt = order_last_emi.get(o_no)
+        tot_k: Any = ""
+        run_disp: Any = run_k if run_k is not None else ""
+        if run_k is not None and last_dt is not None:
+            rem_m = max(0, (last_dt.year - now.year) * 12 + (last_dt.month - now.month))
+            tot_k = run_k + rem_m
+        elif last_dt is not None and last_dt.date() < today_date:
+            run_disp = "Matured"
+        return tot_k, run_disp
 
     # 2. Process Daily Trend, Today/Yesterday & Customer-Wise Payments
     daily_trend: list[dict[str, Any]] = []
@@ -561,6 +590,7 @@ def main() -> None:
                 u["todayCurrentCollected"] += p_curr
                 u["todayArrearCollected"] += p_arr
                 u["todayAdvanceCollected"] += p_adv
+                tot_k, run_k = get_kisti_info(ord_no)
                 today_schedule.append({
                     "orderNo": ord_no,
                     "customerName": cust_name,
@@ -570,6 +600,8 @@ def main() -> None:
                     "area": u["area"],
                     "division": u["division"],
                     "segment": u["segment"],
+                    "totalKisti": tot_k,
+                    "runningKisti": run_k,
                     "scheduledAmount": round(tot_amt, 2),
                     "paidAmount": round(tot_amt, 2),
                     "status": "Paid",
@@ -579,6 +611,7 @@ def main() -> None:
                 u["yesterdayPaidCustomers"] += 1
                 u["yesterdayScheduledCustomers"] += 1
 
+            tot_k_p, run_k_p = get_kisti_info(ord_no)
             customer_payments.append({
                 "date": d_str,
                 "orderNo": ord_no,
@@ -589,6 +622,8 @@ def main() -> None:
                 "division": u["division"],
                 "area": u["area"],
                 "segment": u["segment"],
+                "totalKisti": tot_k_p,
+                "runningKisti": run_k_p,
                 "collectionAmount": round(coll_only, 2),
                 "penalty": round(penalty, 2),
                 "totalAmount": round(tot_amt, 2),
@@ -617,8 +652,9 @@ def main() -> None:
             if d_str == today_str:
                 u["todayScheduledAmount"] += amt
                 u["todayScheduledCustomers"] += 1
-                ord_no = str(r.get("order_no") or "").strip()
-                cust_name = str(r.get("customer_name") or "Customer").split(",")[0].strip()
+                ord_no = str(r.get("order_no") or r.get("ord_no") or "").strip()
+                cust_name = str(r.get("customer_name") or r.get("cutomer_name") or "Customer").split(",")[0].strip()
+                tot_k_s, run_k_s = get_kisti_info(ord_no)
                 today_schedule.append({
                     "orderNo": ord_no,
                     "customerName": cust_name,
@@ -628,6 +664,8 @@ def main() -> None:
                     "area": u["area"],
                     "division": u["division"],
                     "segment": u["segment"],
+                    "totalKisti": tot_k_s,
+                    "runningKisti": run_k_s,
                     "scheduledAmount": round(amt, 2),
                     "paidAmount": 0.0,
                     "status": "Pending",

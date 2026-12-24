@@ -376,6 +376,7 @@ function renderKPIs(units) {
   document.getElementById('kpiLastMonth').textContent = fmtBDT(state.data.summary.lastMonthCollection);
 
   const totalFiles = sum('totalFiles');
+  document.getElementById('kpiOverdueLe1').textContent = fmtNum(sum('overdueUpTo1'));
   document.getElementById('kpiOverdue1').textContent = fmtNum(sum('overdue1Plus'));
   document.getElementById('kpiOverdue2').textContent = fmtNum(sum('overdue2Plus'));
   document.getElementById('kpiOverdue3').textContent = fmtNum(sum('overdue3Plus'));
@@ -564,6 +565,7 @@ function aggregateBy(units, key) {
     row.monthCollected += Number(u.monthCollected) || 0;
     row.totalReceivable += Number(u.totalReceivable || u.monthTarget) || 0;
     row.arrearDue += Number(u.arrearDue) || 0;
+    row.overdueUpTo1 = (row.overdueUpTo1 || 0) + (Number(u.overdueUpTo1) || 0);
     row.overdue1Plus += Number(u.overdue1Plus) || 0;
     row.overdue2Plus += Number(u.overdue2Plus) || 0;
     row.overdue3Plus += Number(u.overdue3Plus) || 0;
@@ -637,7 +639,7 @@ function renderTable(units) {
       <th class="px-2 py-2 text-right">Recv.</th>
       <th class="px-2 py-2 text-right">Arrear</th>
       <th class="px-1.5 py-2 text-center">Arr%</th>
-      <th class="px-1.5 py-2 text-center">1+/2+/3+</th>
+      <th class="px-1.5 py-2 text-center">&le;1/1+/2+/3+</th>
       ${extraCols.map((c) => `<th class="px-2 py-2">${c} ${state.editMode ? `<button type="button" data-del-col="${c}" class="ml-1 text-rose-200 hover:text-white">×</button>` : ''}</th>`).join('')}
       ${state.activeTab === 'unit' ? '<th class="px-1.5 py-2 text-center">Act</th>' : ''}
     </tr>
@@ -670,6 +672,7 @@ function renderTable(units) {
             <td class="px-2 py-1.5 text-right font-semibold text-orange-700 tabular-nums whitespace-nowrap"><span ${cellAttr(r.label, 'arrearDue')}>${fmtBDT(arr)}</span></td>
             <td class="px-1.5 py-1.5 text-center"><span class="rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-extrabold text-orange-800">${arrPct}%</span></td>
             <td class="px-1.5 py-1.5 text-center tabular-nums whitespace-nowrap">
+              <span class="rounded bg-sky-100 px-1 py-0.5 font-bold text-sky-800">${r.overdueUpTo1 || 0}</span>
               <span class="rounded bg-amber-100 px-1 py-0.5 font-bold text-amber-800">${r.overdue1Plus}</span>
               <span class="rounded bg-orange-100 px-1 py-0.5 font-bold text-orange-800">${r.overdue2Plus}</span>
               <span class="rounded bg-rose-600 px-1 py-0.5 font-bold text-white">${r.overdue3Plus}</span>
@@ -842,6 +845,8 @@ function renderTodaySchedule() {
         <td class="px-2 py-1.5 font-semibold text-slate-800">${s.unit}</td>
         <td class="px-2 py-1.5 font-mono text-[10px] font-semibold text-slate-600">${empId}</td>
         <td class="px-2 py-1.5 font-semibold text-slate-800">${officerName}</td>
+        <td class="px-2 py-1.5 text-center font-bold text-slate-700 tabular-nums">${s.totalKisti || '-'}</td>
+        <td class="px-2 py-1.5 text-center font-bold text-indigo-700 tabular-nums">${s.runningKisti || '-'}</td>
         <td class="px-2 py-1.5 text-slate-500">${s.division} &bull; ${s.area}</td>
         <td class="px-2 py-1.5">
           <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${s.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${s.status}</span>
@@ -850,7 +855,7 @@ function renderTodaySchedule() {
         <td class="px-2 py-1.5 text-right font-extrabold text-emerald-700 tabular-nums">${fmtBDT(s.paidAmount)}</td>
       </tr>
     `; }).join('')
-    : `<tr><td colspan="9" class="px-3 py-5 text-center text-slate-400">No payment schedules due today for the selected filter.</td></tr>`;
+    : `<tr><td colspan="11" class="px-3 py-5 text-center text-slate-400">No payment schedules due today for the selected filter.</td></tr>`;
 }
 
 function renderCustomerDetails() {
@@ -889,6 +894,8 @@ function renderCustomerDetails() {
         <td class="px-2 py-1.5 font-semibold text-slate-800">${p.unit}</td>
         <td class="px-2 py-1.5 font-mono text-[10px] font-semibold text-slate-600">${empId}</td>
         <td class="px-2 py-1.5 font-semibold text-slate-800">${officerName}</td>
+        <td class="px-2 py-1.5 text-center font-bold text-slate-700 tabular-nums">${p.totalKisti || '-'}</td>
+        <td class="px-2 py-1.5 text-center font-bold text-indigo-700 tabular-nums">${p.runningKisti || '-'}</td>
         <td class="px-2 py-1.5 text-slate-500">${p.division} &bull; ${p.area}</td>
         <td class="px-2 py-1.5"><span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold ${typeBadge(p.type)}">${p.type}</span></td>
         <td class="px-2 py-1.5 text-right tabular-nums text-blue-700">${fmtBDT(p.currentAmount)}</td>
@@ -898,7 +905,7 @@ function renderCustomerDetails() {
         <td class="px-2 py-1.5 text-right font-extrabold text-emerald-700 tabular-nums">${fmtBDT(p.totalAmount)}</td>
       </tr>
     `; }).join('')
-    : `<tr><td colspan="13" class="px-3 py-5 text-center text-slate-400">No customer payments match your filter.</td></tr>`;
+    : `<tr><td colspan="15" class="px-3 py-5 text-center text-slate-400">No customer payments match your filter.</td></tr>`;
 }
 
 function applyWidgetVisibility() {
@@ -960,9 +967,9 @@ function renderAll() {
 
 function exportCSV() {
   const units = getFilteredUnits();
-  const headers = ['Segment', 'Division', 'District', 'Area', 'Unit', 'EmpID', 'OfficerName', 'TotalFiles', 'MonthPaidCustomers', 'TodayScheduledAmount', 'TodayCollectedAmount', 'MonthTarget', 'MonthCollected', 'TotalReceivable', 'ArrearDue', 'Overdue1Plus', 'Overdue2Plus', 'Overdue3Plus'];
+  const headers = ['Segment', 'Division', 'District', 'Area', 'Unit', 'EmpID', 'OfficerName', 'TotalFiles', 'MonthPaidCustomers', 'TodayScheduledAmount', 'TodayCollectedAmount', 'MonthTarget', 'MonthCollected', 'TotalReceivable', 'ArrearDue', 'OverdueUpTo1', 'Overdue1Plus', 'Overdue2Plus', 'Overdue3Plus'];
   const lines = [headers.join(',')];
-  units.forEach((u) => lines.push([`"${u.segment}"`, `"${u.division}"`, `"${u.district}"`, `"${u.area}"`, `"${u.unit}"`, `"${u.empId || ''}"`, `"${u.officerName || ''}"`, u.totalFiles || 0, u.monthPaidCustomers || 0, u.todayScheduledAmount, u.todayCollectedAmount, u.monthTarget, u.monthCollected, u.totalReceivable || 0, u.arrearDue || 0, u.overdue1Plus, u.overdue2Plus, u.overdue3Plus].join(',')));
+  units.forEach((u) => lines.push([`"${u.segment}"`, `"${u.division}"`, `"${u.district}"`, `"${u.area}"`, `"${u.unit}"`, `"${u.empId || ''}"`, `"${u.officerName || ''}"`, u.totalFiles || 0, u.monthPaidCustomers || 0, u.todayScheduledAmount, u.todayCollectedAmount, u.monthTarget, u.monthCollected, u.totalReceivable || 0, u.arrearDue || 0, u.overdueUpTo1 || 0, u.overdue1Plus, u.overdue2Plus, u.overdue3Plus].join(',')));
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
