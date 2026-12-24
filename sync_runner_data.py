@@ -487,9 +487,11 @@ def main() -> None:
         for r in p_rows:
             o_no = str(r.get("ord_no") or r.get("order_no") or "").strip()
             inst_raw = str(r.get("inst_id") or "").strip()
-            m_inst = re.search(r"(\d+)", inst_raw)
+            m_inst = re.match(r"^(?:EMI[_\-\s]*)?(\d+)$", inst_raw, re.I)
             if o_no and m_inst and o_no not in order_running_kisti:
-                order_running_kisti[o_no] = int(m_inst.group(1))
+                k_val = int(m_inst.group(1))
+                if 1 <= k_val <= 84:
+                    order_running_kisti[o_no] = k_val
 
     def get_kisti_info(o_no: str) -> tuple[Any, Any]:
         run_k = order_running_kisti.get(o_no)
