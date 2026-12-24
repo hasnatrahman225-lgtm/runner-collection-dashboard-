@@ -35,6 +35,7 @@ const state = {
   custSearch: '',
   custType: 'All',
   custDate: 'All',
+  custGroupByOrder: true,
   editMode: false,
   custom: loadCustomState(),
   charts: { daily: null, monthly: null },
@@ -876,19 +877,55 @@ function renderCustomerDetails() {
     return true;
   });
 
-  document.getElementById('custDetailsCount').textContent = fmtNum(filtered.length);
+  let rowsToRender = filtered;
+  if (state.custGroupByOrder) {
+    const byOrder = new Map();
+    filtered.forEach((p) => {
+      const key = p.orderNo || `${p.customerName}_${p.unit}`;
+      if (!byOrder.has(key)) {
+        byOrder.set(key, { ...p, _count: 1, _types: new Set([p.type]) });
+      } else {
+        const g = byOrder.get(key);
+        g._count += 1;
+        g._types.add(p.type);
+        if (p.date > g.date) g.date = p.date;
+        g.currentAmount = (g.currentAmount || 0) + (p.currentAmount || 0);
+        g.arrearAmount = (g.arrearAmount || 0) + (p.arrearAmount || 0);
+        g.advanceAmount = (g.advanceAmount || 0) + (p.advanceAmount || 0);
+        g.penalty = (g.penalty || 0) + (p.penalty || 0);
+        g.totalAmount = (g.totalAmount || 0) + (p.totalAmount || 0);
+        if (!g.totalKisti && p.totalKisti) g.totalKisti = p.totalKisti;
+        if (!g.runningKisti && p.runningKisti) g.runningKisti = p.runningKisti;
+      }
+    });
+    rowsToRender = [...byOrder.values()].map((g) => ({
+      ...g,
+      type: g._types.size === 1 ? [...g._types][0] : 'Mixed',
+    }));
+  }
+
+  document.getElementById('custDetailsCount').textContent = state.custGroupByOrder
+    ? `${fmtNum(rowsToRender.length)} orders (${fmtNum(filtered.length)} slips)`
+    : fmtNum(filtered.length);
   document.getElementById('custDetailsTotal').textContent = fmtBDT(filtered.reduce((acc, p) => acc + (p.totalAmount || 0), 0));
 
+  const grpBtn = document.getElementById('custGroupBtn');
+  if (grpBtn) {
+    grpBtn.textContent = state.custGroupByOrder ? 'Grouped by Order ✓' : 'Group by Order';
+    grpBtn.className = `rounded-lg px-2.5 py-1 text-xs font-bold transition ${state.custGroupByOrder ? 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700' : 'bg-white text-indigo-700 ring-1 ring-indigo-300 hover:bg-indigo-50'}`;
+  }
+
   const body = document.getElementById('custDetailsBody');
-  const shown = filtered.slice(0, 300);
+  const shown = rowsToRender.slice(0, 300);
   body.innerHTML = shown.length
     ? shown.map((p, idx) => {
       const off = offMap.get(p.unit) || {};
       const empId = p.empId || off.empId || '-';
       const officerName = p.officerName || off.officerName || '-';
+      const slipBadge = p._count > 1 ? ` <span class="ml-1 rounded bg-indigo-100 px-1 py-0.5 text-[9px] font-bold text-indigo-700">${p._count}x</span>` : '';
       return `
       <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-cyan-50/20'} hover:bg-cyan-50/60">
-        <td class="px-2 py-1.5 font-semibold whitespace-nowrap">${p.date}</td>
+        <td class="px-2 py-1.5 font-semibold whitespace-nowrap">${p.date}${slipBadge}</td>
         <td class="px-2 py-1.5 font-mono font-semibold text-indigo-700">${p.orderNo}</td>
         <td class="px-2 py-1.5 font-bold text-slate-900">${p.customerName}</td>
         <td class="px-2 py-1.5 font-semibold text-slate-800">${p.unit}</td>
@@ -1067,6 +1104,10 @@ document.getElementById('custTypeFilter').addEventListener('change', (e) => {
 });
 document.getElementById('custDateFilter').addEventListener('change', (e) => {
   state.custDate = e.target.value;
+  renderCustomerDetails();
+});
+document.getElementById('custGroupBtn').addEventListener('click', () => {
+  state.custGroupByOrder = !state.custGroupByOrder;
   renderCustomerDetails();
 });
 document.getElementById('custResetBtn').addEventListener('click', () => {
