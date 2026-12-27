@@ -1115,18 +1115,163 @@ function renderAll() {
   renderCustomerDetails();
 }
 
-function exportCSV() {
-  const units = getFilteredUnits();
-  const headers = ['Segment', 'Division', 'District', 'Area', 'Unit', 'EmpID', 'OfficerName', 'TotalFiles', 'MonthPaidCustomers', 'TodayScheduledAmount', 'TodayCollectedAmount', 'MonthTarget', 'MonthCollected', 'TotalReceivable', 'ArrearDue', 'OverdueUpTo1', 'Overdue1Plus', 'Overdue2Plus', 'Overdue3Plus'];
-  const lines = [headers.join(',')];
-  units.forEach((u) => lines.push([`"${u.segment}"`, `"${u.division}"`, `"${u.district}"`, `"${u.area}"`, `"${u.unit}"`, `"${u.empId || ''}"`, `"${u.officerName || ''}"`, u.totalFiles || 0, u.monthPaidCustomers || 0, u.todayScheduledAmount, u.todayCollectedAmount, u.monthTarget, u.monthCollected, u.totalReceivable || 0, u.arrearDue || 0, u.overdueUpTo1 || 0, u.overdue1Plus, u.overdue2Plus, u.overdue3Plus].join(',')));
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+function downloadCsvRows(filename, headers, rows) {
+  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [headers.map(esc).join(',')];
+  rows.forEach((r) => lines.push(r.map(esc).join(',')));
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `runner-collection-${state.data.summary.todayDate}.csv`;
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function getFilteredRiskRows() {
+  const list = state.data?.riskFiles || [];
+  const offMap = getUnitOfficerMap();
+  const q = state.riskSearch.trim().toLowerCase();
+  const cat = state.riskCategory || 'matured';
+  return list.filter((r) => {
+    if (state.segment !== 'All' && r.segment !== state.segment) return false;
+    if (state.division.length && !state.division.includes(r.division)) return false;
+    if (state.area.length && !state.area.includes(r.area)) return false;
+    if (state.unit.length && !state.unit.includes(r.unit)) return false;
+    const arr = Number(r.arrearTarget) || 0;
+    const curr = Number(r.currentTarget) || 0;
+    if (cat === 'matured' && !r.matured) return false;
+    if (cat === 'le1' && !(arr > 0 && curr > 0 && arr <= curr)) return false;
+    if (cat === '1plus' && !(arr > 0)) return false;
+    if (cat === '2plus' && !(curr > 0 && arr >= 2 * curr)) return false;
+    if (cat === '3plus' && !(curr > 0 && arr >= 3 * curr)) return false;
+    const off = offMap.get(r.unit) || {};
+    const empId = r.empId || off.empId || '';
+    const officerName = r.officerName || off.officerName || '';
+    if (q && !`${r.customerName} ${r.orderNo} ${r.unit} ${empId} ${officerName} ${r.division} ${r.area}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function getFilteredScheduleRows() {
+  const list = state.data?.todaySchedule || [];
+  const offMap = getUnitOfficerMap();
+  const q = state.schedSearch.trim().toLowerCase();
+  const baseFiltered = list.filter((s) => {
+    if (state.segment !== 'All' && s.segment !== state.segment) return false;
+    if (state.division.length && !state.division.includes(s.division)) return false;
+    if (state.area.length && !state.area.includes(s.area)) return false;
+    if (state.unit.length && !state.unit.includes(s.unit)) return false;
+    return true;
+  });
+  const filtered = baseFiltered.filter((s) => {
+    if (state.schedStatus !== 'All' && s.status !== state.schedStatus) return false;
+    const off = offMap.get(s.unit) || {};
+    const empId = s.empId || off.empId || '';
+    const officerName = s.officerName || off.officerName || '';
+    if (q && !`${s.customerName} ${s.orderNo} ${s.unit} ${empId} ${officerName} ${s.division} ${s.area}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  return { baseFiltered, filtered };
+}
+
+function getFilteredCustomerRows() {
+  const list = state.data?.customerPayments || [];
+  const offMap = getUnitOfficerMap();
+  const q = state.custSearch.trim().toLowerCase();
+  const filtered = list.filter((p) => {
+    if (state.segment !== 'All' && p.segment !== state.segment) return false;
+    if (state.division.length && !state.division.includes(p.division)) return false;
+    if (state.area.length && !state.area.includes(p.area)) return false;
+    if (state.unit.length && !state.unit.includes(p.unit)) return false;
+    if (state.custType !== 'All' && p.type !== state.custType) return false;
+    if (state.custDate !== 'All' && p.date !== state.custDate) return false;
+    const off = offMap.get(p.unit) || {};
+    const empId = p.empId || off.empId || '';
+    const officerName = p.officerName || off.officerName || '';
+    if (q && !`${p.customerName} ${p.orderNo} ${p.unit} ${empId} ${officerName} ${p.division} ${p.area}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  let rowsToRender = filtered;
+  if (state.custGroupByOrder) {
+    const byOrder = new Map();
+    filtered.forEach((p) => {
+      const key = p.orderNo || `${p.customerName}_${p.unit}`;
+      if (!byOrder.has(key)) {
+        byOrder.set(key, { ...p, _count: 1, _types: new Set([p.type]) });
+      } else {
+        const g = byOrder.get(key);
+        g._count += 1;
+        g._types.add(p.type);
+        if (p.date > g.date) g.date = p.date;
+        g.currentAmount = (g.currentAmount || 0) + (p.currentAmount || 0);
+        g.arrearAmount = (g.arrearAmount || 0) + (p.arrearAmount || 0);
+        g.advanceAmount = (g.advanceAmount || 0) + (p.advanceAmount || 0);
+        g.penalty = (g.penalty || 0) + (p.penalty || 0);
+        g.totalAmount = (g.totalAmount || 0) + (p.totalAmount || 0);
+        if (!g.totalKisti && p.totalKisti) g.totalKisti = p.totalKisti;
+        if (!g.runningKisti && p.runningKisti) g.runningKisti = p.runningKisti;
+      }
+    });
+    rowsToRender = [...byOrder.values()].map((g) => ({
+      ...g,
+      type: g._types.size === 1 ? [...g._types][0] : 'Mixed',
+    }));
+  }
+  return { filtered, rowsToRender };
+}
+
+function exportCSV() {
+  const units = getFilteredUnits();
+  const dt = state.data?.summary?.todayDate || 'export';
+  if (state.activeTab === 'advance') {
+    const q = state.tableSearch.trim().toLowerCase();
+    const advList = getFilteredAdvanceList().filter((a) => !q || `${a.customerName} ${a.orderNo} ${a.unit} ${a.division}`.toLowerCase().includes(q));
+    downloadCsvRows(`runner-advance-${dt}.csv`, ['Date', 'Customer', 'Order', 'Unit', 'Division', 'Area', 'Segment', 'Advance'], advList.map((a) => [a.date, a.customerName, a.orderNo, a.unit, a.division, a.area, a.segment, a.amount]));
+    return;
+  }
+  if (state.activeTab === 'daily') {
+    const q = state.tableSearch.trim().toLowerCase();
+    const rows = [...state.data.dailyTrend].filter((d) => !q || d.date.includes(q)).reverse();
+    downloadCsvRows(`runner-daily-${dt}.csv`, ['Date', 'ScheduledTarget', 'Collected', 'Current', 'Arrear', 'Advance', 'PaidCustomers', 'ScheduledCustomers'], rows.map((d) => [d.date, d.scheduledAmount, d.collectedAmount, d.currentCollected || 0, d.arrearCollected || 0, d.advanceCollected || 0, d.paidCustomers, d.scheduledCustomers]));
+    return;
+  }
+  const aggRows = state.activeTab === 'division' ? aggregateBy(units, 'division') : state.activeTab === 'area' ? aggregateBy(units, 'area') : units.map((u) => ({ ...u, label: u.unit }));
+  const headers = ['Segment', 'Division', 'District', 'Area', 'Unit', 'EmpID', 'OfficerName', 'TotalFiles', 'MonthPaidCustomers', 'TodayScheduledAmount', 'TodayCollectedAmount', 'MonthTarget', 'MonthCollected', 'TotalReceivable', 'ArrearDue', 'OverdueUpTo1', 'Overdue1Plus', 'Overdue2Plus', 'Overdue3Plus'];
+  downloadCsvRows(`runner-${state.activeTab}-${dt}.csv`, headers, aggRows.map((u) => [u.segment, u.division || u.label, u.district || '', u.area || u.label, u.unit || u.label, u.empId || '', u.officerName || '', u.totalFiles || 0, u.monthPaidCustomers || 0, u.todayScheduledAmount, u.todayCollectedAmount, u.monthTarget, u.monthCollected, u.totalReceivable || 0, u.arrearDue || 0, u.overdueUpTo1 || 0, u.overdue1Plus, u.overdue2Plus, u.overdue3Plus]));
+}
+
+function exportRiskCSV() {
+  const rows = getFilteredRiskRows();
+  const offMap = getUnitOfficerMap();
+  const dt = state.data?.summary?.todayDate || 'export';
+  const headers = ['OrderNo', 'CustomerName', 'Unit', 'EmpID', 'OfficerName', 'Division', 'Area', 'Segment', 'LastEMIDate', 'Matured', 'CurrentTarget', 'ArrearDue', 'Receivable'];
+  downloadCsvRows(`runner-risk-${state.riskCategory}-${dt}.csv`, headers, rows.map((r) => {
+    const off = offMap.get(r.unit) || {};
+    return [r.orderNo, r.customerName, r.unit, r.empId || off.empId || '', r.officerName || off.officerName || '', r.division, r.area, r.segment, r.lastEmiDate || '', r.matured ? 'Yes' : 'No', r.currentTarget || 0, r.arrearTarget || 0, r.receivable || 0];
+  }));
+}
+
+function exportScheduleCSV() {
+  const { filtered } = getFilteredScheduleRows();
+  const offMap = getUnitOfficerMap();
+  const dt = state.data?.summary?.todayDate || 'export';
+  const headers = ['OrderNo', 'CustomerName', 'Unit', 'EmpID', 'OfficerName', 'TotalKisti', 'RunningKisti', 'Division', 'Area', 'Segment', 'Status', 'ScheduledDue', 'PaidToday'];
+  downloadCsvRows(`runner-today-schedule-${dt}.csv`, headers, filtered.map((s) => {
+    const off = offMap.get(s.unit) || {};
+    return [s.orderNo, s.customerName, s.unit, s.empId || off.empId || '', s.officerName || off.officerName || '', s.totalKisti || '', s.runningKisti || '', s.division, s.area, s.segment, s.status, s.scheduledAmount || 0, s.paidAmount || 0];
+  }));
+}
+
+function exportCustomerCSV() {
+  const { rowsToRender } = getFilteredCustomerRows();
+  const offMap = getUnitOfficerMap();
+  const dt = state.data?.summary?.todayDate || 'export';
+  const headers = ['Date', 'Slips', 'OrderNo', 'CustomerName', 'Unit', 'EmpID', 'OfficerName', 'TotalKisti', 'RunningKisti', 'Division', 'Area', 'Segment', 'Type', 'Current', 'Arrear', 'Advance', 'Penalty', 'TotalPaid'];
+  downloadCsvRows(`runner-customer-payments-${dt}.csv`, headers, rowsToRender.map((p) => {
+    const off = offMap.get(p.unit) || {};
+    return [p.date, p._count || 1, p.orderNo, p.customerName, p.unit, p.empId || off.empId || '', p.officerName || off.officerName || '', p.totalKisti || '', p.runningKisti || '', p.division, p.area, p.segment, p.type, p.currentAmount || 0, p.arrearAmount || 0, p.advanceAmount || 0, p.penalty || 0, p.totalAmount || 0];
+  }));
 }
 
 // Multi-select dropdown toggle
@@ -1286,6 +1431,10 @@ document.getElementById('cardMixAdvance').addEventListener('click', () => {
 
 document.getElementById('refreshBtn').addEventListener('click', loadData);
 document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+document.getElementById('exportBreakdownBtn').addEventListener('click', exportCSV);
+document.getElementById('exportRiskBtn').addEventListener('click', exportRiskCSV);
+document.getElementById('exportScheduleBtn').addEventListener('click', exportScheduleCSV);
+document.getElementById('exportCustBtn').addEventListener('click', exportCustomerCSV);
 
 initAuthAndManifest();
 setInterval(loadData, 5 * 60 * 1000);
