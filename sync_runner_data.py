@@ -115,6 +115,7 @@ def build_scoped_payload(full_data: dict[str, Any], scope_name: str) -> dict[str
     today_paid = sum(u["todayPaidCustomers"] for u in s_units)
     today_sched_c = sum(u["todayScheduledCustomers"] for u in s_units)
     yest_coll = round(sum(u["yesterdayCollectedAmount"] for u in s_units), 2)
+    yest_sched = round(sum(u.get("yesterdayScheduledAmount", 0.0) for u in s_units), 2)
     yest_paid = sum(u["yesterdayPaidCustomers"] for u in s_units)
     yest_sched_c = sum(u["yesterdayScheduledCustomers"] for u in s_units)
     month_tgt = round(sum(u["monthTarget"] for u in s_units), 2)
@@ -132,7 +133,7 @@ def build_scoped_payload(full_data: dict[str, Any], scope_name: str) -> dict[str
             "todayScheduledCustomers": today_sched_c,
             "todayPaidCustomers": today_paid,
             "todayPendingCustomers": max(0, today_sched_c - today_paid),
-            "yesterdayScheduledAmount": yest_coll,
+            "yesterdayScheduledAmount": yest_sched or yest_coll,
             "yesterdayCollectedAmount": yest_coll,
             "yesterdayDashboardCardAmount": yest_coll,
             "yesterdayScheduledCustomers": yest_sched_c,
@@ -406,6 +407,7 @@ def main() -> None:
                 "todayPaidCustomers": 0,
                 "yesterdayScheduledCustomers": 0,
                 "yesterdayPaidCustomers": 0,
+                "yesterdayScheduledAmount": 0.0,
                 "yesterdayCollectedAmount": 0.0,
                 "monthTarget": 0.0,
                 "currentTarget": 0.0,
@@ -610,6 +612,7 @@ def main() -> None:
                 })
             elif d_str == yesterday_str:
                 u["yesterdayCollectedAmount"] += tot_amt
+                u["yesterdayScheduledAmount"] += tot_amt
                 u["yesterdayPaidCustomers"] += 1
                 u["yesterdayScheduledCustomers"] += 1
 
@@ -673,6 +676,7 @@ def main() -> None:
                     "status": "Pending",
                 })
             elif d_str == yesterday_str:
+                u["yesterdayScheduledAmount"] += amt
                 u["yesterdayScheduledCustomers"] += 1
 
         daily_trend.append({
@@ -706,7 +710,7 @@ def main() -> None:
             continue
         for k in [
             "monthTarget", "currentTarget", "totalReceivable", "arrearDue", "maturedArrear",
-            "todayScheduledAmount", "todayCollectedAmount", "yesterdayCollectedAmount",
+            "todayScheduledAmount", "todayCollectedAmount", "yesterdayScheduledAmount", "yesterdayCollectedAmount",
             "monthCollected", "monthCurrentCollected", "monthArrearCollected", "monthAdvanceCollected",
             "todayCurrentCollected", "todayArrearCollected", "todayAdvanceCollected",
         ]:

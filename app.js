@@ -327,6 +327,7 @@ function renderKPIs(units) {
   const todaySchedCust = isUnfilteredAll ? state.data.summary.todayScheduledCustomers : sum('todayScheduledCustomers');
 
   const yestCollected = isUnfilteredAll ? state.data.summary.yesterdayCollectedAmount : sum('yesterdayCollectedAmount');
+  const yestScheduled = isUnfilteredAll ? state.data.summary.yesterdayScheduledAmount : sum('yesterdayScheduledAmount');
   const yestPaidCust = isUnfilteredAll ? state.data.summary.yesterdayPaidCustomers : sum('yesterdayPaidCustomers');
   const yestSchedCust = isUnfilteredAll ? state.data.summary.yesterdayScheduledCustomers : sum('yesterdayScheduledCustomers');
 
@@ -337,11 +338,11 @@ function renderKPIs(units) {
   document.getElementById('todayProgressBar').style.width = `${Math.min(todayPct, 100)}%`;
   document.getElementById('kpiTodayCustomers').textContent = `${fmtNum(todayPaidCust)} / ${fmtNum(todaySchedCust)}`;
 
-  const yestCustPct = pct(yestPaidCust, yestSchedCust);
+  const yestPct = pct(yestCollected, yestScheduled);
   document.getElementById('kpiYesterdayCollected').textContent = fmtBDT(yestCollected);
-  document.getElementById('kpiYesterdayCustPct').textContent = `${yestCustPct}%`;
-  document.getElementById('yesterdayPctBadge').textContent = `${yestCustPct}%`;
-  document.getElementById('yesterdayProgressBar').style.width = `${Math.min(yestCustPct, 100)}%`;
+  document.getElementById('kpiYesterdayScheduled').textContent = fmtBDT(yestScheduled);
+  document.getElementById('yesterdayPctBadge').textContent = `${yestPct}%`;
+  document.getElementById('yesterdayProgressBar').style.width = `${Math.min(yestPct, 100)}%`;
   document.getElementById('kpiYesterdayCustomers').textContent = `${fmtNum(yestPaidCust)} / ${fmtNum(yestSchedCust)}`;
 
   let monthCollected = sum('monthCollected');
