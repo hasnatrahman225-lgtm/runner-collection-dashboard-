@@ -10,6 +10,7 @@ const WIDGET_LABELS = {
   monthlyChart: 'Yearly Monthly Chart',
   insights: 'Top & Risk Units',
   breakdown: 'Breakdown Table',
+  riskDetails: 'Matured & Overdue Files',
   todaySchedule: "Today's Payment Schedule",
   customerDetails: 'Customer Payment Details',
 };
@@ -32,6 +33,8 @@ const state = {
   tableSearch: '',
   schedSearch: '',
   schedStatus: 'All',
+  riskCategory: 'matured',
+  riskSearch: '',
   custSearch: '',
   custType: 'All',
   custDate: 'All',
@@ -469,6 +472,15 @@ function renderCharts() {
     },
     options: {
       responsive: true, maintainAspectRatio: false,
+      onClick: (_evt, elements) => {
+        if (!elements || !elements.length) return;
+        const idx = elements[0].index;
+        const dObj = state.data?.dailyTrend?.[idx];
+        if (dObj?.date) drillToCustomerPayments({ date: dObj.date, type: 'All' });
+      },
+      onHover: (evt, elements) => {
+        if (evt?.native?.target) evt.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+      },
       plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11, weight: '600' } } } },
       scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } },
     },
@@ -791,6 +803,105 @@ function renderCustomTables() {
   }));
 }
 
+function renderRiskDetails() {
+  const list = state.data?.riskFiles || [];
+  const offMap = getUnitOfficerMap();
+  const q = state.riskSearch.trim().toLowerCase();
+  const cat = state.riskCategory || 'matured';
+
+  const filtered = list.filter((r) => {
+    if (state.segment !== 'All' && r.segment !== state.segment) return false;
+    if (state.division.length && !state.division.includes(r.division)) return false;
+    if (state.area.length && !state.area.includes(r.area)) return false;
+    if (state.unit.length && !state.unit.includes(r.unit)) return false;
+    const arr = Number(r.arrearTarget) || 0;
+    const curr = Number(r.currentTarget) || 0;
+    if (cat === 'matured' && !r.matured) return false;
+    if (cat === 'le1' && !(arr > 0 && curr > 0 && arr <= curr)) return false;
+    if (cat === '1plus' && !(arr > 0)) return false;
+    if (cat === '2plus' && !(curr > 0 && arr >= 2 * curr)) return false;
+    if (cat === '3plus' && !(curr > 0 && arr >= 3 * curr)) return false;
+    const off = offMap.get(r.unit) || {};
+    const empId = r.empId || off.empId || '';
+    const officerName = r.officerName || off.officerName || '';
+    if (q && !`${r.customerName} ${r.orderNo} ${r.unit} ${empId} ${officerName} ${r.division} ${r.area}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById('riskDetailsCount').textContent = fmtNum(filtered.length);
+  document.getElementById('riskDetailsArrear').textContent = fmtBDT(filtered.reduce((acc, r) => acc + (r.arrearTarget || 0), 0));
+  document.getElementById('riskDetailsRecv').textContent = fmtBDT(filtered.reduce((acc, r) => acc + (r.receivable || 0), 0));
+
+  const body = document.getElementById('riskDetailsBody');
+  const shown = filtered.slice(0, 400);
+  body.innerHTML = shown.length
+    ? shown.map((r, idx) => {
+      const off = offMap.get(r.unit) || {};
+      const empId = r.empId || off.empId || '-';
+      const officerName = r.officerName || off.officerName || '-';
+      const arr = Number(r.arrearTarget) || 0;
+      const curr = Number(r.currentTarget) || 0;
+      const badges = [];
+      if (r.matured) badges.push('<span class="rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-800">Matured</span>');
+      if (curr > 0 && arr >= 3 * curr) badges.push('<span class="rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white">3+</span>');
+      else if (curr > 0 && arr >= 2 * curr) badges.push('<span class="rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-800">2+</span>');
+      else if (arr > 0 && curr > 0 && arr <= curr) badges.push('<span class="rounded-full bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800">&le;1</span>');
+      else if (arr > 0) badges.push('<span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">1+</span>');
+      return `
+      <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-rose-50/25'} hover:bg-rose-50/70">
+        <td class="px-2 py-1.5 font-mono font-semibold text-indigo-700">${r.orderNo}</td>
+        <td class="px-2 py-1.5 font-bold text-slate-900">${r.customerName}</td>
+        <td class="px-2 py-1.5 font-semibold text-slate-800">${r.unit}</td>
+        <td class="px-2 py-1.5 font-mono text-[10px] font-semibold text-slate-600">${empId}</td>
+        <td class="px-2 py-1.5 font-semibold text-slate-800">${officerName}</td>
+        <td class="px-2 py-1.5 text-slate-500">${r.division} &bull; ${r.area}</td>
+        <td class="px-2 py-1.5 font-semibold whitespace-nowrap">${r.lastEmiDate || '-'}</td>
+        <td class="px-2 py-1.5 space-x-1">${badges.join('')}</td>
+        <td class="px-2 py-1.5 text-right tabular-nums text-blue-700">${fmtBDT(curr)}</td>
+        <td class="px-2 py-1.5 text-right font-extrabold text-rose-700 tabular-nums">${fmtBDT(arr)}</td>
+        <td class="px-2 py-1.5 text-right font-semibold text-slate-700 tabular-nums">${fmtBDT(r.receivable)}</td>
+      </tr>
+    `; }).join('')
+    : `<tr><td colspan="11" class="px-3 py-5 text-center text-slate-400">No matured or overdue files match your filter.</td></tr>`;
+}
+
+function drillToRisk(category) {
+  state.riskCategory = category;
+  const sel = document.getElementById('riskCategoryFilter');
+  if (sel) sel.value = category;
+  if (state.custom.hiddenWidgets.includes('riskDetails')) {
+    state.custom.hiddenWidgets = state.custom.hiddenWidgets.filter((x) => x !== 'riskDetails');
+    saveCustomState();
+    applyWidgetVisibility();
+  }
+  renderRiskDetails();
+  document.getElementById('riskDetailsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function drillToCustomerPayments({ date = 'All', type = 'All' } = {}) {
+  state.custDate = date;
+  state.custType = type;
+  const dSel = document.getElementById('custDateFilter');
+  const tSel = document.getElementById('custTypeFilter');
+  if (dSel) {
+    if (date !== 'All' && ![...dSel.options].some((o) => o.value === date)) {
+      const opt = document.createElement('option');
+      opt.value = date;
+      opt.textContent = date;
+      dSel.appendChild(opt);
+    }
+    dSel.value = date;
+  }
+  if (tSel) tSel.value = type;
+  if (state.custom.hiddenWidgets.includes('customerDetails')) {
+    state.custom.hiddenWidgets = state.custom.hiddenWidgets.filter((x) => x !== 'customerDetails');
+    saveCustomState();
+    applyWidgetVisibility();
+  }
+  renderCustomerDetails();
+  document.getElementById('customerDetailsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function getUnitOfficerMap() {
   const m = new Map();
   (state.data?.units || []).forEach((u) => {
@@ -999,6 +1110,7 @@ function renderAll() {
   renderInsights(units);
   renderTable(units);
   renderCustomTables();
+  renderRiskDetails();
   renderTodaySchedule();
   renderCustomerDetails();
 }
@@ -1126,6 +1238,50 @@ document.getElementById('schedSearchInput').addEventListener('input', (e) => {
 document.getElementById('schedStatusFilter').addEventListener('change', (e) => {
   state.schedStatus = e.target.value;
   renderTodaySchedule();
+});
+
+document.getElementById('riskSearchInput').addEventListener('input', (e) => {
+  state.riskSearch = e.target.value;
+  renderRiskDetails();
+});
+document.getElementById('riskCategoryFilter').addEventListener('change', (e) => {
+  state.riskCategory = e.target.value;
+  renderRiskDetails();
+});
+document.getElementById('riskResetBtn').addEventListener('click', () => {
+  state.riskSearch = ''; state.riskCategory = 'matured';
+  document.getElementById('riskSearchInput').value = '';
+  document.getElementById('riskCategoryFilter').value = 'matured';
+  renderRiskDetails();
+});
+
+// Interactive drill-down clicks on KPI Cards, Banner & Mix cards
+document.getElementById('bannerMaturedBtn').addEventListener('click', () => drillToRisk('matured'));
+document.getElementById('btnOverdueLe1').addEventListener('click', (e) => { e.stopPropagation(); drillToRisk('le1'); });
+document.getElementById('btnOverdue1').addEventListener('click', (e) => { e.stopPropagation(); drillToRisk('1plus'); });
+document.getElementById('btnOverdue2').addEventListener('click', (e) => { e.stopPropagation(); drillToRisk('2plus'); });
+document.getElementById('btnOverdue3').addEventListener('click', (e) => { e.stopPropagation(); drillToRisk('3plus'); });
+
+document.getElementById('cardTodayCollection').addEventListener('click', () => {
+  drillToCustomerPayments({ date: state.data?.summary?.todayDate || 'All', type: 'All' });
+});
+document.getElementById('cardYesterdayCollection').addEventListener('click', () => {
+  drillToCustomerPayments({ date: state.data?.summary?.yesterdayDate || 'All', type: 'All' });
+});
+document.getElementById('cardMonthCollection').addEventListener('click', () => {
+  drillToCustomerPayments({ date: 'All', type: 'All' });
+});
+document.getElementById('cardAdvanceCollection').addEventListener('click', () => {
+  drillToCustomerPayments({ date: 'All', type: 'Advance' });
+});
+document.getElementById('cardMixCurrent').addEventListener('click', () => {
+  drillToCustomerPayments({ date: 'All', type: 'Current' });
+});
+document.getElementById('cardMixArrear').addEventListener('click', () => {
+  drillToCustomerPayments({ date: 'All', type: 'Arrear' });
+});
+document.getElementById('cardMixAdvance').addEventListener('click', () => {
+  drillToCustomerPayments({ date: 'All', type: 'Advance' });
 });
 
 document.getElementById('refreshBtn').addEventListener('click', loadData);

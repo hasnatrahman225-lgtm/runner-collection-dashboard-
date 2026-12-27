@@ -81,6 +81,7 @@ def build_scoped_payload(full_data: dict[str, Any], scope_name: str) -> dict[str
     s_cust = [p for p in full_data["customerPayments"] if p["division"] == scope_name]
     s_adv = [a for a in full_data["advancePayments"] if a["division"] == scope_name]
     s_sched = [s for s in full_data.get("todaySchedule", []) if s["division"] == scope_name]
+    s_risk = [r for r in full_data.get("riskFiles", []) if r["division"] == scope_name]
 
     # Recompute dailyTrend strictly from this division's payments
     by_day: dict[str, dict[str, Any]] = defaultdict(lambda: {
@@ -154,6 +155,7 @@ def build_scoped_payload(full_data: dict[str, Any], scope_name: str) -> dict[str
             "todayAdvanceCollected": round(sum(u["todayAdvanceCollected"] for u in s_units), 2),
         },
         "todaySchedule": s_sched,
+        "riskFiles": s_risk,
         "advancePayments": s_adv,
         "customerPayments": s_cust,
         "dailyTrend": s_daily,
@@ -436,6 +438,7 @@ def main() -> None:
     # 1. Process all 4,269+ rows from Target Sheet Excel & build order_targets lookup
     col_idx = {h.lower(): i for i, h in enumerate(target_headers)}
     idx_order = col_idx.get("order no", 0)
+    idx_cust = col_idx.get("customer name", 1)
     idx_arr = col_idx.get("arrear target", 2)
     idx_curr = col_idx.get("current target", 3)
     idx_recv = col_idx.get("market receivable", 4)
@@ -446,10 +449,12 @@ def main() -> None:
 
     order_remaining_targets: dict[str, dict[str, float]] = {}
     order_last_emi: dict[str, datetime] = {}
+    risk_files: list[dict[str, Any]] = []
     for row in target_rows:
         if len(row) <= max(idx_order, idx_arr, idx_curr, idx_recv, idx_tot, idx_unit):
             continue
         ord_no = str(row[idx_order] or "").strip()
+        cust_name_t = str(row[idx_cust] or "Customer").strip() if idx_cust < len(row) else "Customer"
         arr_t = parse_bdt(row[idx_arr])
         curr_t = parse_bdt(row[idx_curr])
         recv = parse_bdt(row[idx_recv])
@@ -478,9 +483,27 @@ def main() -> None:
         if curr_t > 0 and arr_t >= 3 * curr_t:
             u["overdue3Plus"] += 1
 
-        if last_emi_dt and last_emi_dt.date() < today_date and (arr_t > 0 or recv > 0):
+        is_matured = bool(last_emi_dt and last_emi_dt.date() < today_date and (arr_t > 0 or recv > 0))
+        if is_matured:
             u["maturedFiles"] += 1
             u["maturedArrear"] += arr_t if arr_t > 0 else recv
+
+        if arr_t > 0 or is_matured:
+            risk_files.append({
+                "orderNo": ord_no,
+                "customerName": cust_name_t,
+                "unit": u["unit"],
+                "empId": u["empId"],
+                "officerName": u["officerName"],
+                "division": u["division"],
+                "area": u["area"],
+                "segment": u["segment"],
+                "arrearTarget": round(arr_t, 2),
+                "currentTarget": round(curr_t, 2),
+                "receivable": round(recv, 2),
+                "lastEmiDate": last_emi_dt.strftime("%Y-%m-%d") if last_emi_dt else "",
+                "matured": is_matured,
+            })
 
     # Pre-collect running installment (inst_id, e.g. EMI_7 -> 7) across all month's daily collectable rows
     order_running_kisti: dict[str, int] = {}
@@ -762,7 +785,9 @@ def main() -> None:
         "todayAdvanceCollected": round(sum(u["todayAdvanceCollected"] for u in final_units), 2),
     }
     today_schedule.sort(key=lambda x: (0 if x["status"] == "Pending" else 1, -x["scheduledAmount"]))
+    risk_files.sort(key=lambda x: (-x["arrearTarget"], -x["receivable"]))
     existing["todaySchedule"] = today_schedule
+    existing["riskFiles"] = risk_files
     existing["advancePayments"] = advance_payments
     existing["customerPayments"] = customer_payments
     existing["dailyTrend"] = daily_trend
