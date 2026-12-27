@@ -1301,15 +1301,40 @@ document.querySelectorAll('.table-tab-btn').forEach((btn) => btn.addEventListene
   renderAll();
 }));
 
-document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-  state.segment = 'All'; state.year = '2026'; state.month = '12';
-  state.division = []; state.district = []; state.area = []; state.unit = []; state.tableSearch = '';
+function clearAllFilters() {
+  state.segment = 'All';
+  state.year = '2026';
+  state.month = '12';
+  state.division = [];
+  state.district = [];
+  state.area = [];
+  state.unit = [];
+  state.tableSearch = '';
+  state.riskSearch = '';
+  state.riskCategory = 'matured';
+  state.schedSearch = '';
+  state.schedStatus = 'All';
+  state.custSearch = '';
+  state.custType = 'All';
+  state.custDate = 'All';
+
   document.getElementById('filterYear').value = '2026';
   document.getElementById('filterMonth').value = '12';
   document.getElementById('tableSearchInput').value = '';
+  document.getElementById('riskSearchInput').value = '';
+  document.getElementById('riskCategoryFilter').value = 'matured';
+  document.getElementById('schedSearchInput').value = '';
+  document.getElementById('schedStatusFilter').value = 'All';
+  document.getElementById('custSearchInput').value = '';
+  document.getElementById('custTypeFilter').value = 'All';
+  document.getElementById('custDateFilter').value = 'All';
+
   populateMultiSelects();
   renderAll();
-});
+}
+
+document.getElementById('resetFiltersBtn').addEventListener('click', clearAllFilters);
+document.getElementById('globalClearFiltersBtn').addEventListener('click', clearAllFilters);
 
 document.getElementById('toggleEditBtn').addEventListener('click', () => {
   state.editMode = !state.editMode;
